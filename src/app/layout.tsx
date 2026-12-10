@@ -34,9 +34,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className={`${inter.variable} ${instrumentSerif.variable} ${bebasNeue.variable} overflow-x-hidden`}>
-      <body className="relative w-full overflow-x-hidden bg-canvas font-sans text-ink antialiased">
-        <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden">
+    <html lang="es" className={`${inter.variable} ${instrumentSerif.variable} ${bebasNeue.variable} overflow-x-clip`}>
+      <body className="relative w-full overflow-x-clip bg-canvas font-sans text-ink antialiased">
+        <div className="relative flex min-h-screen w-full flex-col overflow-x-clip">
           <NavigationWrapper>{children}</NavigationWrapper>
         </div>
       </body>
