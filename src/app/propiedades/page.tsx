@@ -2,6 +2,8 @@ import { getProperties } from "@/app/actions/properties";
 import PropertyCard from "@/components/PropertyCard";
 import SearchHero from "@/components/SearchHero";
 import { SkeletonGrid } from "@/components/SkeletonLoader";
+import ScrollReveal from "@/components/ScrollReveal";
+import TextReveal from "@/components/motion/TextReveal";
 import { Suspense } from "react";
 
 export const metadata = {
@@ -24,15 +26,15 @@ async function PropertiesList({ searchParams }: { searchParams: any }) {
 
   if (properties.length === 0) {
     return (
-      <div className="bg-slate-900/40 backdrop-blur-xl rounded-[2rem] md:rounded-[3rem] p-12 md:p-24 text-center border border-white/5 shadow-2xl">
-        <h3 className="text-2xl md:text-3xl font-black text-white mb-4 md:mb-6 tracking-tighter">No se encontraron resultados</h3>
-        <p className="text-slate-400 max-w-md mx-auto text-base md:text-lg font-medium">Prueba ajustando tus filtros de búsqueda para encontrar lo que necesitas.</p>
-      </div>
+      <ScrollReveal className="rounded-xl border border-line px-6 py-20 text-center md:py-28">
+        <h3 className="heading-display mb-4 text-3xl md:text-4xl">No se encontraron resultados</h3>
+        <p className="mx-auto max-w-md text-base leading-relaxed text-ink-soft">Prueba ajustando tus filtros de búsqueda para encontrar lo que necesitas.</p>
+      </ScrollReveal>
     );
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+    <div className="grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
       {properties.map((property) => (
         <PropertyCard key={property.id} property={property} />
       ))}
@@ -44,19 +46,24 @@ export default async function PropertiesPage({ searchParams }: { searchParams: P
   const params = await searchParams;
   return (
     <div className="flex flex-col pb-20">
-      {/* Header Area */}
-      <div className="bg-slate-950 pt-28 pb-16 md:pt-36 md:pb-24 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-[400px] h-[400px] md:w-[600px] md:h-[600px] bg-accent/5 rounded-full blur-[80px] md:blur-[120px] pointer-events-none" />
-        <div className="container-custom relative z-10 text-left">
-          <h1 className="text-5xl md:text-7xl lg:text-8xl font-black text-white mb-4 md:mb-8 tracking-tighter leading-none">Propiedades</h1>
-          <p className="text-slate-400 text-lg md:text-xl lg:text-2xl max-w-2xl font-medium leading-relaxed">
+      {/* Header area */}
+      <header className="container-custom pt-16 pb-12 md:pt-24 md:pb-16">
+        <TextReveal
+          as="h1"
+          text="Propiedades"
+          immediate
+          className="heading-display text-6xl md:text-7xl lg:text-8xl"
+        />
+        <ScrollReveal delay={0.2} className="mt-6 md:mt-8">
+          <p className="max-w-xl text-lg leading-relaxed text-ink-soft md:text-xl">
             Explora nuestro catálogo exclusivo y encuentra la propiedad que siempre soñaste.
           </p>
-        </div>
-      </div>
+        </ScrollReveal>
+        <div className="hairline mt-12 md:mt-16" />
+      </header>
 
-      {/* Grid Area */}
-      <div className="container-custom relative z-20 mt-4 md:mt-8">
+      {/* Grid area */}
+      <div className="container-custom">
         {/* We could add horizontal filters here in the future */}
         <Suspense fallback={<SkeletonGrid count={6} />}>
           <PropertiesList searchParams={params} />

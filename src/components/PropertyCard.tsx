@@ -19,12 +19,21 @@ export default function PropertyCard({ property }: { property: Property }) {
     maximumFractionDigits: 0,
   }).format(property.price)
 
+  const features = [
+    { icon: BedDouble, label: `${property.features.rooms} Amb.` },
+    { icon: Bath, label: `${property.features.bathrooms} Baños` },
+    { icon: Square, label: `${property.features.m2_total} m²` },
+  ]
+
   return (
-    <ScrollReveal 
-      distance={30}
-      className="group card-premium h-full flex flex-col overflow-hidden"
+    <ScrollReveal
+      distance={24}
+      className="group flex h-full flex-col"
     >
-      <Link href={`/propiedades/${property.slug}`} className="relative block overflow-hidden">
+      <Link
+        href={`/propiedades/${property.slug}`}
+        className="relative block aspect-[4/3] overflow-hidden rounded-lg bg-muted"
+      >
         {property.images?.[0] ? (
           <CldImage
             src={property.images[0]}
@@ -34,74 +43,72 @@ export default function PropertyCard({ property }: { property: Property }) {
             crop="fill"
             gravity="auto"
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            className="aspect-property transition-transform duration-500 group-hover:scale-110"
+            className="h-full w-full object-cover transition-transform duration-700 ease-out-expo group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="aspect-property bg-white/5 flex items-center justify-center border-b border-white/5">
-            <span className="text-slate-600 font-bold uppercase tracking-widest text-[10px]">Sin imagen</span>
+          <div className="flex h-full w-full items-center justify-center">
+            <span className="eyebrow">Sin imagen</span>
           </div>
         )}
-        
-        <div className="absolute top-4 left-4 flex flex-wrap gap-2 pr-4">
+
+        <div className="absolute top-3 left-3 flex flex-wrap gap-1.5 pr-3">
           <span className={cn(
-            "px-2 py-1 md:px-3 text-[10px] sm:text-xs font-black uppercase tracking-[0.2em] rounded-lg text-white backdrop-blur-md border border-white/20",
-            property.operation === 'Venta' ? "bg-slate-900/80" : "bg-blue-600/80"
+            "rounded-full px-3 py-1 text-xs font-medium",
+            property.operation === 'Venta' ? "bg-canvas/90 text-ink" : "bg-accent-soft/95 text-accent-strong"
           )}>
             {property.operation}
           </span>
           {property.featured && (
-            <span className="px-2 py-1 md:px-3 text-[10px] sm:text-xs font-black uppercase tracking-[0.2em] rounded-lg bg-accent text-slate-950 shadow-lg shadow-accent/20">
+            <span className="rounded-full bg-accent px-3 py-1 text-xs font-medium text-canvas">
               Destacada
             </span>
           )}
         </div>
       </Link>
 
-      <div className="p-6 md:p-8 flex flex-col flex-grow">
-        <Link href={`/propiedades/${property.slug}`} className="block mb-3">
-          <h3 className="text-xl md:text-2xl font-black text-white group-hover:text-accent transition-colors line-clamp-2 leading-tight">
+      <div className="flex flex-grow flex-col pt-5">
+        <Link href={`/propiedades/${property.slug}`} className="mb-2 block">
+          <h3 className="heading-display line-clamp-2 text-2xl transition-colors duration-300 group-hover:text-accent md:text-[1.75rem]">
             {property.title}
           </h3>
         </Link>
-        
-        <div className="flex items-center gap-2 text-slate-400 text-xs md:text-sm mb-6">
-          <MapPin className="text-accent/50 w-4 h-4 md:w-4 md:h-4 shrink-0" />
-          <span className="truncate font-medium">
+
+        <div className="mb-4 flex items-center gap-1.5 text-sm text-ink-soft">
+          <MapPin size={14} strokeWidth={1.5} className="shrink-0 text-ink-faint" />
+          <span className="truncate">
             {property.location.address ? `${property.location.address}, ${property.location.city}` : property.location.city}
           </span>
         </div>
 
-        <div className="grid grid-cols-3 gap-2 sm:gap-4 py-5 md:py-6 border-y border-white/5 mb-6">
-          <div className="flex flex-col items-center gap-1.5 text-center">
-            <BedDouble className="text-slate-500 group-hover:text-accent/60 transition-colors w-5 h-5 md:w-5 md:h-5 shrink-0" />
-            <span className="text-[9px] md:text-[10px] font-black text-slate-400 uppercase tracking-wider md:tracking-widest">{property.features.rooms} Amb.</span>
-          </div>
-          <div className="flex flex-col items-center gap-1.5 text-center">
-            <Bath className="text-slate-500 group-hover:text-accent/60 transition-colors w-5 h-5 md:w-5 md:h-5 shrink-0" />
-            <span className="text-[9px] md:text-[10px] font-black text-slate-400 uppercase tracking-wider md:tracking-widest">{property.features.bathrooms} Baños</span>
-          </div>
-          <div className="flex flex-col items-center gap-1.5 text-center">
-            <Square className="text-slate-500 group-hover:text-accent/60 transition-colors w-5 h-5 md:w-5 md:h-5 shrink-0" />
-            <span className="text-[9px] md:text-[10px] font-black text-slate-400 uppercase tracking-wider md:tracking-widest">{property.features.m2_total} m²</span>
-          </div>
-        </div>
+        <ul className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-soft">
+          {features.map(({ icon: Icon, label }, i) => (
+            <li key={label} className="flex items-center gap-3">
+              {i > 0 && <span aria-hidden className="h-1 w-1 rounded-full bg-line-strong" />}
+              <span className="flex items-center gap-1.5">
+                <Icon size={14} strokeWidth={1.5} className="shrink-0 text-ink-faint" />
+                {label}
+              </span>
+            </li>
+          ))}
+        </ul>
 
-        <div className="mt-auto flex items-end justify-between gap-4">
-          <div className="flex-grow">
-            <span className="block text-[9px] md:text-[10px] uppercase font-black text-slate-500 tracking-[0.2em] mb-1">Precio</span>
-            <div className="flex items-baseline gap-1 flex-wrap">
-              <span className="text-xs md:text-sm font-bold text-accent/60">{property.currency}</span>
-              <span className="text-2xl md:text-3xl font-black text-white break-all">
+        <div className="mt-auto flex items-end justify-between gap-4 border-t border-line pt-4">
+          <div className="min-w-0 flex-grow">
+            <span className="eyebrow mb-1 block">Precio</span>
+            <div className="flex flex-wrap items-baseline gap-1.5">
+              <span className="text-xs font-medium text-ink-faint">{property.currency}</span>
+              <span className="font-display text-2xl tabular-nums text-ink break-all md:text-3xl">
                 {new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 }).format(property.price)}
               </span>
             </div>
           </div>
-          
-          <Link 
+
+          <Link
             href={`/propiedades/${property.slug}`}
-            className="w-10 h-10 md:w-12 md:h-12 shrink-0 rounded-2xl bg-slate-800 border border-white/5 flex items-center justify-center text-white transition-all hover:bg-accent hover:text-slate-950 hover:shadow-[0_0_20px_rgba(197,160,89,0.3)] group/btn"
+            aria-label={`${property.title} — ${formattedPrice}`}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line text-ink transition-colors duration-300 hover:border-ink hover:bg-ink hover:text-canvas"
           >
-            <ArrowRight className="transition-transform group-hover/btn:translate-x-1 w-5 h-5 md:w-6 md:h-6" />
+            <ArrowRight size={16} strokeWidth={1.5} className="transition-transform duration-500 ease-out-expo group-hover:translate-x-0.5" />
           </Link>
         </div>
       </div>
