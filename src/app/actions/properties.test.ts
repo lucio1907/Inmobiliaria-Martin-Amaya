@@ -373,6 +373,17 @@ describe('updateProperty', () => {
     expect(db.state.update).toHaveBeenCalledWith(id, changes)
   })
 
+  it('ignores id and createdAt sent by the client so they are never overwritten', async () => {
+    const property = buildProperty()
+
+    await updateProperty(property.id, property)
+
+    const [, written] = db.state.update.mock.calls[0] as [string, Record<string, unknown>]
+    expect(written).not.toHaveProperty('id')
+    expect(written).not.toHaveProperty('createdAt')
+    expect(written).toMatchObject({ title: property.title, slug: property.slug, price: property.price })
+  })
+
   it('refreshes the home, listing, admin and the detail page at the new slug', async () => {
     const { id, slug } = buildProperty()
 

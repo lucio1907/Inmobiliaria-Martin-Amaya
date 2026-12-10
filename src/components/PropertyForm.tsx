@@ -115,6 +115,14 @@ function ChipGroup<T extends string>({
   )
 }
 
+/** Form state excludes server-owned fields so they are never sent back on update. */
+function toEditable(property: Property): Omit<Property, 'id' | 'createdAt'> {
+  const editable: Partial<Property> = { ...property }
+  delete editable.id
+  delete editable.createdAt
+  return editable as Omit<Property, 'id' | 'createdAt'>
+}
+
 function SubsectionTitle({ children }: { children: React.ReactNode }) {
   return <h3 className="mb-5 text-sm font-medium text-ink">{children}</h3>
 }
@@ -123,7 +131,7 @@ export default function PropertyForm({ initialData, isEditing = false }: { initi
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [formData, setFormData] = useState<Omit<Property, 'id' | 'createdAt'>>(() => {
-    const base: Omit<Property, 'id' | 'createdAt'> = initialData || {
+    const base: Omit<Property, 'id' | 'createdAt'> = initialData ? toEditable(initialData) : {
       slug: '',
       title: '',
       description: '',

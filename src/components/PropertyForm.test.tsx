@@ -228,6 +228,18 @@ describe('PropertyForm', () => {
   })
 
   describe('submit', () => {
+    it('never writes the document id or the server-managed createdAt back when editing', async () => {
+      const property = buildProperty()
+      const form = setup({ initialData: property, isEditing: true })
+
+      await form.submit()
+
+      const [id, payload] = updatedCall()
+      expect(id).toBe(property.id)
+      expect(payload).not.toHaveProperty('id')
+      expect(payload).not.toHaveProperty('createdAt')
+    })
+
     it('creates the property with the typed values and returns to the admin list', async () => {
       const source = buildProperty()
       const form = setup()

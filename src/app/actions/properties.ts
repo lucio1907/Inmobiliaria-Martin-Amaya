@@ -110,7 +110,11 @@ export async function createProperty(data: Omit<Property, 'id' | 'createdAt'>) {
 
 export async function updateProperty(id: string, data: Partial<Property>) {
   try {
-    await adminDb.collection(COLLECTION_NAME).doc(id).update(data);
+    // id and createdAt are owned by the server: never let a client payload overwrite them
+    const editable: Partial<Property> = { ...data };
+    delete editable.id;
+    delete editable.createdAt;
+    await adminDb.collection(COLLECTION_NAME).doc(id).update(editable);
     revalidatePath('/');
     revalidatePath('/propiedades');
     revalidatePath(`/propiedades/${data.slug || id}`);
