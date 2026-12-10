@@ -1,5 +1,6 @@
 'use server'
 
+import { toIsoDate } from '@/lib/dates'
 import type { Query, QueryDocumentSnapshot } from 'firebase-admin/firestore'
 import { adminDb } from '@/lib/firebase-admin'
 import { Property } from '@/types/property'
@@ -46,7 +47,7 @@ export async function getProperties(filters?: Partial<{
       return {
         id: doc.id,
         ...data,
-        createdAt: data.createdAt?.toDate?.()?.toISOString() || new Date(data.createdAt).toISOString(),
+        createdAt: toIsoDate(data.createdAt),
       };
     }) as Property[];
 
@@ -83,7 +84,7 @@ export async function getPropertyBySlug(slug: string) {
     return { 
       id: doc.id, 
       ...data,
-      createdAt: data.createdAt?.toDate?.()?.toISOString() || new Date(data.createdAt).toISOString(),
+      createdAt: toIsoDate(data.createdAt),
     } as Property;
   } catch (error) {
     console.error('Error fetching property by slug:', error);

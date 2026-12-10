@@ -1,3 +1,4 @@
+import { toIsoDate } from '@/lib/dates'
 import PropertyForm from "@/components/PropertyForm";
 import { adminDb } from "@/lib/firebase-admin";
 import { Property } from "@/types/property";
@@ -13,7 +14,7 @@ export default async function EditPropertyPage({ params }: { params: Promise<{ i
   const property = { 
     id: doc.id, 
     ...data,
-    createdAt: data?.createdAt?.toDate?.()?.toISOString() || new Date(data?.createdAt).toISOString(),
+    createdAt: toIsoDate(data?.createdAt),
   } as Property;
 
   return (
