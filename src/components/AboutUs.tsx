@@ -51,7 +51,7 @@ export default function AboutUs() {
             <ImageReveal className="group relative aspect-square rounded-xl border border-navy-line bg-navy md:aspect-[4/5]">
               <div className="flex h-full w-full flex-col items-center justify-center p-8 text-center md:p-12">
                 {/* Brand lockup: the house draws itself, then the name slides in beside it */}
-                <div className="mb-10 flex items-center gap-4">
+                <div className="flex items-center gap-4">
                   <LogoMark animated strokeWidth={4} className="h-16 w-auto shrink-0 text-gold md:h-20" />
                   <motion.div
                     initial={{ opacity: 0, x: -12 }}
@@ -66,8 +66,6 @@ export default function AboutUs() {
                     </span>
                   </motion.div>
                 </div>
-                <h3 className="mb-3 text-balance font-display text-3xl text-on-navy">El Equipo Perfecto</h3>
-                <p className="max-w-xs text-balance text-sm leading-relaxed text-on-navy-soft">Asesores dedicados permanentemente a entender y materializar tu visión inmobiliaria.</p>
               </div>
             </ImageReveal>
 
