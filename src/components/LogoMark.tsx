@@ -5,7 +5,7 @@ import { EASE_OUT_EXPO } from '@/components/ScrollReveal'
 
 interface LogoMarkProps {
   className?: string
-  /** Draw the strokes in on mount. */
+  /** Draw the strokes in the first time the mark enters the viewport. */
   animated?: boolean
   strokeWidth?: number
 }
@@ -41,7 +41,8 @@ export default function LogoMark({ className = '', animated = false, strokeWidth
             key={d}
             d={d}
             initial={{ pathLength: 0, opacity: 0 }}
-            animate={{ pathLength: 1, opacity: 1 }}
+            whileInView={{ pathLength: 1, opacity: 1 }}
+            viewport={{ once: true }}
             transition={{
               pathLength: { duration: 1.6, delay: 0.2 + index * 0.25, ease: EASE_OUT_EXPO },
               opacity: { duration: 0.2, delay: 0.2 + index * 0.25 },

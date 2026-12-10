@@ -1,9 +1,10 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { Building2, Users, Star } from 'lucide-react'
+import { Building2, Star } from 'lucide-react'
 import ScrollReveal, { EASE_OUT_EXPO } from './ScrollReveal'
 import ImageReveal from './motion/ImageReveal'
+import LogoMark from './LogoMark'
 import { getSettings } from '@/app/actions/settings'
 import { useEffect, useState } from 'react'
 import { SiteSettings } from '@/types/settings'
@@ -49,11 +50,22 @@ export default function AboutUs() {
           <div className="relative mx-auto w-full max-w-sm md:max-w-md lg:col-span-5 lg:col-start-8 lg:max-w-full">
             <ImageReveal className="group relative aspect-square rounded-xl border border-line bg-muted md:aspect-[4/5]">
               <div className="flex h-full w-full flex-col items-center justify-center p-8 text-center md:p-12">
-                <Users
-                  size={40}
-                  strokeWidth={1}
-                  className="mb-6 text-accent transition-transform duration-700 ease-out-expo group-hover:scale-[1.03]"
-                />
+                {/* Brand lockup: the house draws itself, then the name slides in beside it */}
+                <div className="mb-10 flex items-center gap-4">
+                  <LogoMark animated strokeWidth={4} className="h-16 w-auto shrink-0 text-accent md:h-20" />
+                  <motion.div
+                    initial={{ opacity: 0, x: -12 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: 1.1, duration: 0.9, ease: EASE_OUT_EXPO }}
+                    className="flex flex-col items-start leading-none"
+                  >
+                    <span className="font-wordmark text-3xl tracking-[0.08em] text-ink md:text-4xl">J.MARTIN AMAYA</span>
+                    <span className="mt-1.5 text-[10px] font-medium uppercase tracking-[0.22em] text-ink-faint">
+                      {settings?.about.professional_title || "M.P. N° 4022"}
+                    </span>
+                  </motion.div>
+                </div>
                 <h3 className="mb-3 text-balance font-display text-3xl text-ink">El Equipo Perfecto</h3>
                 <p className="max-w-xs text-balance text-sm leading-relaxed text-ink-soft">Asesores dedicados permanentemente a entender y materializar tu visión inmobiliaria.</p>
               </div>
