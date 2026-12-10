@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { getProperties, deleteProperty } from '@/app/actions/properties'
 import { Property } from '@/types/property'
-import { Plus, Pencil, Trash2, ExternalLink, Star } from 'lucide-react'
+import { Plus, Pencil, Trash2, ExternalLink, Star, X } from 'lucide-react'
 import Link from 'next/link'
 import { CldImage } from 'next-cloudinary'
 import { motion } from 'framer-motion'
@@ -13,6 +13,7 @@ import { EASE_OUT_EXPO } from '@/components/ScrollReveal'
 export default function AdminDashboard() {
   const [properties, setProperties] = useState<Property[]>([])
   const [loading, setLoading] = useState(true)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
   const [deleteModal, setDeleteModal] = useState<{ isOpen: boolean, propertyId: string, propertyTitle: string }>({
     isOpen: false,
     propertyId: '',
@@ -45,10 +46,23 @@ export default function AdminDashboard() {
   }
 
   const confirmDelete = async () => {
-    if (deleteModal.propertyId) {
-      await deleteProperty(deleteModal.propertyId)
-      fetchProperties()
+    const { propertyId, propertyTitle } = deleteModal
+    if (!propertyId) return
+
+    setDeleteError(null)
+    const result = await deleteProperty(propertyId)
+    if (!result.success) {
+      if ('reason' in result && result.reason === 'image-delete-failed') {
+        const failed = result.failedImages === 1 ? 'falló 1 imagen' : `fallaron ${result.failedImages} imágenes`
+        setDeleteError(
+          `No se pudo eliminar "${propertyTitle}": ${failed} en Cloudinary. La propiedad no se borró; intenta de nuevo.`
+        )
+      } else {
+        setDeleteError(`No se pudo eliminar "${propertyTitle}". Intenta de nuevo.`)
+      }
     }
+    // Refresh either way: a partial failure may have removed some of the images
+    fetchProperties()
   }
 
   if (loading) return (
@@ -80,6 +94,23 @@ export default function AdminDashboard() {
           </Link>
         </motion.div>
       </div>
+
+      {deleteError && (
+        <div
+          role="alert"
+          className="mb-8 flex items-start justify-between gap-4 rounded-lg border border-danger/30 bg-danger-soft px-5 py-4 text-sm text-danger"
+        >
+          <p>{deleteError}</p>
+          <button
+            type="button"
+            aria-label="Cerrar aviso"
+            onClick={() => setDeleteError(null)}
+            className="shrink-0 rounded p-1 transition-colors hover:bg-danger/10"
+          >
+            <X size={16} strokeWidth={1.5} />
+          </button>
+        </div>
+      )}
 
       <motion.div
         initial={{ opacity: 0, y: 12 }}
@@ -147,13 +178,13 @@ export default function AdminDashboard() {
                   </td>
                   <td className="px-6 py-4 text-right">
                     <div className="flex justify-end gap-1">
-                      <Link href={`/propiedades/${p.slug}`} target="_blank" className="p-2.5 text-ink-faint hover:text-ink hover:bg-surface rounded-lg transition-colors duration-300">
+                      <Link href={`/propiedades/${p.slug}`} target="_blank" aria-label={`Ver ${p.title}`} className="p-2.5 text-ink-faint hover:text-ink hover:bg-surface rounded-lg transition-colors duration-300">
                         <ExternalLink size={17} strokeWidth={1.5} />
                       </Link>
-                      <Link href={`/admin/editar/${p.id}`} className="p-2.5 text-ink-faint hover:text-accent hover:bg-accent-soft rounded-lg transition-colors duration-300">
+                      <Link href={`/admin/editar/${p.id}`} aria-label={`Editar ${p.title}`} className="p-2.5 text-ink-faint hover:text-accent hover:bg-accent-soft rounded-lg transition-colors duration-300">
                         <Pencil size={17} strokeWidth={1.5} />
                       </Link>
-                      <button onClick={() => handleDelete(p.id, p.title)} className="p-2.5 text-ink-faint hover:text-danger hover:bg-danger-soft rounded-lg transition-colors duration-300">
+                      <button type="button" onClick={() => handleDelete(p.id, p.title)} aria-label={`Eliminar ${p.title}`} className="p-2.5 text-ink-faint hover:text-danger hover:bg-danger-soft rounded-lg transition-colors duration-300">
                         <Trash2 size={17} strokeWidth={1.5} />
                       </button>
                     </div>
