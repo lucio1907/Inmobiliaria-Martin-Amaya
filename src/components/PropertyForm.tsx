@@ -8,6 +8,7 @@ import { deleteCloudinaryImage } from '@/app/actions/cloudinary'
 import { CldUploadWidget, CldImage, type CloudinaryUploadWidgetResults } from 'next-cloudinary'
 import { Trash2, Image as ImageIcon, Loader2, Check } from 'lucide-react'
 import Select, { SelectOption } from '@/components/ui/Select'
+import { slugify } from '@/lib/slug'
 import {
   AMENITY_OPTIONS,
   CONDITION_OPTIONS,
@@ -153,13 +154,7 @@ export default function PropertyForm({ initialData, isEditing = false }: { initi
   // Auto-generate slug from title
   useEffect(() => {
     if (!isEditing && formData.title) {
-      const suggestedSlug = formData.title
-        .toLowerCase()
-        .trim()
-        .replace(/[^\w\s-]/g, '')
-        .replace(/[\s_-]+/g, '-')
-        .replace(/^-+|-+$/g, '');
-      setFormData(prev => ({ ...prev, slug: suggestedSlug }));
+      setFormData(prev => ({ ...prev, slug: slugify(formData.title) }));
     }
   }, [formData.title, isEditing]);
 
@@ -167,11 +162,8 @@ export default function PropertyForm({ initialData, isEditing = false }: { initi
     e.preventDefault()
     setLoading(true)
     
-    // Auto-generate slug if empty
-    const finalData = { ...formData }
-    if (!finalData.slug) {
-      finalData.slug = finalData.title.toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '')
-    }
+    // Always store a URL-safe slug, derived from the title when left empty
+    const finalData = { ...formData, slug: slugify(formData.slug || formData.title) }
 
     try {
       if (isEditing && initialData?.id) {
