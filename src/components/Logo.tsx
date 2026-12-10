@@ -1,8 +1,6 @@
 'use client'
 
-import { getSettings } from "@/app/actions/settings"
-import { SiteSettings } from "@/types/settings"
-import { useEffect, useState } from "react"
+import { useSettings } from '@/components/SettingsProvider'
 import LogoMark from "@/components/LogoMark"
 
 interface LogoProps {
@@ -15,16 +13,12 @@ interface LogoProps {
 }
 
 export default function Logo({ className = "", variant = "horizontal", animated = false, tone = "light" }: LogoProps) {
-  const [settings, setSettings] = useState<SiteSettings | null>(null)
-
-  useEffect(() => {
-    getSettings().then(setSettings)
-  }, [])
+  const settings = useSettings()
 
   const textColor = tone === "dark" ? "text-on-navy" : "text-ink"
   const markColor = tone === "dark" ? "text-gold" : "text-accent"
   const captionColor = tone === "dark" ? "text-on-navy-soft" : "text-ink-faint"
-  const professionalTitle = settings?.about.professional_title || "M.P. N° 4022"
+  const professionalTitle = settings.about.professional_title || "M.P. N° 4022"
 
   if (variant === "stacked") {
     return (

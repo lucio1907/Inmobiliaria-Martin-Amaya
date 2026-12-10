@@ -1,20 +1,14 @@
 'use client'
 
+import { useSettings } from '@/components/SettingsProvider'
 import { motion } from 'framer-motion'
 import { Building2, Star } from 'lucide-react'
 import ScrollReveal, { EASE_OUT_EXPO } from './ScrollReveal'
 import ImageReveal from './motion/ImageReveal'
 import LogoMark from './LogoMark'
-import { getSettings } from '@/app/actions/settings'
-import { useEffect, useState } from 'react'
-import { SiteSettings } from '@/types/settings'
 
 export default function AboutUs() {
-  const [settings, setSettings] = useState<SiteSettings | null>(null)
-
-  useEffect(() => {
-    getSettings().then(setSettings)
-  }, [])
+  const settings = useSettings()
   return (
     <section id="nosotros" className="py-20 md:py-28">
       <div className="container-custom w-full">
@@ -30,7 +24,7 @@ export default function AboutUs() {
             </h2>
 
             <p className="max-w-xl text-base leading-relaxed text-ink-soft md:text-lg">
-              {settings?.about.summary || `En J. Martin Amaya Inmobiliaria, no solo vendemos propiedades; <strong className="text-white">construimos relaciones a largo plazo</strong>. Nuestro equipo de profesionales altamente cualificados (${settings?.about.professional_title || "M.P. N° 4022"}) se dedica a ofrecer un servicio premium y personalizado, guiándote en cada paso de tu inversión inmobiliaria.`}
+              {settings.about.summary || `En J. Martin Amaya Inmobiliaria, no solo vendemos propiedades; <strong className="text-white">construimos relaciones a largo plazo</strong>. Nuestro equipo de profesionales altamente cualificados (${settings.about.professional_title || "M.P. N° 4022"}) se dedica a ofrecer un servicio premium y personalizado, guiándote en cada paso de tu inversión inmobiliaria.`}
             </p>
 
             <div className="grid grid-cols-1 gap-8 border-t border-line pt-8 sm:grid-cols-2">
@@ -62,7 +56,7 @@ export default function AboutUs() {
                   >
                     <span className="font-wordmark text-3xl tracking-[0.08em] text-on-navy md:text-4xl">J.MARTIN AMAYA</span>
                     <span className="mt-1.5 text-[10px] font-medium uppercase tracking-[0.22em] text-on-navy-soft">
-                      {settings?.about.professional_title || "M.P. N° 4022"}
+                      {settings.about.professional_title || "M.P. N° 4022"}
                     </span>
                   </motion.div>
                 </div>
@@ -78,7 +72,7 @@ export default function AboutUs() {
               className="card absolute -bottom-8 -left-2 max-w-[240px] p-6 sm:-left-6 md:-bottom-10 md:-left-10 md:max-w-[280px] md:p-8"
             >
               <div className="mb-2 font-display text-5xl leading-none text-ink md:text-6xl">
-                {settings?.about.professional_title.replace(/[^0-9]/g, '') || "4022"}
+                {settings.about.professional_title.replace(/[^0-9]/g, '') || "4022"}
               </div>
               <div className="eyebrow mb-2 text-accent">Matrícula Profesional</div>
               <p className="text-xs leading-relaxed text-ink-soft">Garantía de legitimidad y seguridad en cada operación.</p>

@@ -1,22 +1,16 @@
 'use client'
 
+import { useSettings } from '@/components/SettingsProvider'
 import ContactForm from '@/components/ContactForm'
 import { MapPin, Phone, Mail, Clock } from 'lucide-react'
 import ScrollReveal from './ScrollReveal'
 import TextReveal from './motion/TextReveal'
-import { getSettings } from '@/app/actions/settings'
-import { useEffect, useState } from 'react'
-import { SiteSettings } from '@/types/settings'
 
 const iconClassName =
   'flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line text-accent transition-colors duration-500 ease-out-expo group-hover:border-accent group-hover:bg-accent group-hover:text-canvas'
 
 export default function ContactSection() {
-  const [settings, setSettings] = useState<SiteSettings | null>(null)
-
-  useEffect(() => {
-    getSettings().then(setSettings)
-  }, [])
+  const settings = useSettings()
   return (
     <section id="contacto" className="py-20 md:py-28">
       <div className="container-custom w-full">
@@ -47,9 +41,9 @@ export default function ContactSection() {
                 <div>
                   <h4 className="mb-1 text-sm font-medium text-ink">Oficina Central</h4>
                   <p className="text-sm leading-relaxed text-ink-soft">
-                    {settings?.contact.address || "Av. Libertador 1234, Piso 5"}<br />
-                    {settings?.contact.office || "Buenos Aires, Argentina"}<br />
-                    {settings?.about.professional_title || "M.P. N° 4022"}
+                    {settings.contact.address || "Av. Libertador 1234, Piso 5"}<br />
+                    {settings.contact.office || "Buenos Aires, Argentina"}<br />
+                    {settings.about.professional_title || "M.P. N° 4022"}
                   </p>
                 </div>
               </div>
@@ -61,11 +55,11 @@ export default function ContactSection() {
                 <div>
                   <h4 className="mb-1 text-sm font-medium text-ink">Teléfonos</h4>
                   <p className="flex flex-col items-start gap-1 text-sm leading-relaxed text-ink-soft">
-                    <a href={`https://wa.me/${settings?.whatsapp.number || '5491112345678'}`} target="_blank" rel="noopener noreferrer" className="link-underline transition-colors hover:text-ink">
-                      {settings?.contact.phone || "+54 9 11 1234-5678"} (WhatsApp)
+                    <a href={`https://wa.me/${settings.whatsapp.number || '5491112345678'}`} target="_blank" rel="noopener noreferrer" className="link-underline transition-colors hover:text-ink">
+                      {settings.contact.phone || "+54 9 11 1234-5678"} (WhatsApp)
                     </a>
-                    <a href={`tel:${settings?.contact.phone.replace(/[^0-9]/g, '')}`} className="link-underline transition-colors hover:text-ink">
-                      {settings?.contact.phone || "+54 11 4321-8765"} (Fijo)
+                    <a href={`tel:${settings.contact.phone.replace(/[^0-9]/g, '')}`} className="link-underline transition-colors hover:text-ink">
+                      {settings.contact.phone || "+54 11 4321-8765"} (Fijo)
                     </a>
                   </p>
                 </div>
@@ -78,8 +72,8 @@ export default function ContactSection() {
                 <div className="min-w-0">
                   <h4 className="mb-1 text-sm font-medium text-ink">Email</h4>
                   <p className="text-sm leading-relaxed text-ink-soft">
-                    <a href={`mailto:${settings?.contact.email || "contacto@inmobiliariaamaya.com"}`} className="link-underline break-all transition-colors hover:text-ink">
-                      {settings?.contact.email || "contacto@inmobiliariaamaya.com"}
+                    <a href={`mailto:${settings.contact.email || "contacto@inmobiliariaamaya.com"}`} className="link-underline break-all transition-colors hover:text-ink">
+                      {settings.contact.email || "contacto@inmobiliariaamaya.com"}
                     </a>
                   </p>
                 </div>
@@ -92,7 +86,7 @@ export default function ContactSection() {
                 <div>
                   <h4 className="mb-1 text-sm font-medium text-ink">Horarios</h4>
                   <p className="text-sm leading-relaxed text-ink-soft">
-                    {settings?.contact.schedule || "Lunes a Viernes: 9:00 a 18:00 hs"}
+                    {settings.contact.schedule || "Lunes a Viernes: 9:00 a 18:00 hs"}
                   </p>
                 </div>
               </div>
