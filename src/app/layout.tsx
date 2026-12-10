@@ -1,28 +1,34 @@
 import type { Metadata } from "next";
-import { Jost, Cormorant_Garamond, Bebas_Neue } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import NavigationWrapper from "@/components/NavigationWrapper";
 import { SettingsProvider } from "@/components/SettingsProvider";
 import { getSettings } from "@/app/actions/settings";
 
+// Fonts are self-hosted (latin subset, woff2) so builds never depend on downloading them
+// from Google Fonts. Licenses: src/app/fonts/licenses (SIL Open Font License 1.1).
+//
 // Typefaces taken from the brand banner: a classical serif like "JUAN MARTÍN AMAYA"
 // for headings and a geometric sans like "INMOBILIARIA" for body text.
-const jost = Jost({
-  subsets: ["latin"],
+const jost = localFont({
+  src: "./fonts/Jost-latin.woff2",
+  weight: "100 900",
   variable: "--font-jost",
   display: "swap",
 });
 
-// Only the sturdier weights: Cormorant's light weights look fragile on screens.
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["500", "600"],
+// Variable file; the declared range keeps only the sturdier weights, since
+// Cormorant's light weights look fragile on screens (lighter requests resolve to 500).
+const cormorant = localFont({
+  src: "./fonts/CormorantGaramond-latin.woff2",
+  weight: "500 600",
   variable: "--font-cormorant",
   display: "swap",
+  adjustFontFallback: "Times New Roman",
 });
 
-const bebasNeue = Bebas_Neue({
-  subsets: ["latin"],
+const bebasNeue = localFont({
+  src: "./fonts/BebasNeue-latin.woff2",
   weight: "400",
   variable: "--font-bebas-neue",
   display: "swap",

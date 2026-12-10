@@ -1,143 +1,125 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import { buildSettings } from '@/test/factories'
+import { renderWithSettings } from '@/test/render'
+import { CONTACT_INTERESTS } from '@/lib/whatsapp'
 import ContactForm from './ContactForm'
 
-const SUBMIT_DELAY_MS = 1500
-const SUCCESS_VISIBLE_MS = 5000
-const SUCCESS_TITLE = '¡Mensaje Enviado!'
+let openWindow: MockInstance<typeof window.open>
 
-type Field = 'fullName' | 'email' | 'phone' | 'subject' | 'message'
+beforeEach(() => {
+  openWindow = vi.spyOn(window, 'open').mockImplementation(() => null)
+})
 
-const LABELS: Record<Field, string> = {
-  fullName: 'Nombre Completo *',
-  email: 'Email *',
-  phone: 'Teléfono *',
-  subject: 'Asunto *',
-  message: 'Mensaje *',
-}
+afterEach(() => {
+  openWindow.mockRestore()
+})
 
-const SUBJECTS = ['Comprar Propiedad', 'Vender Propiedad', 'Alquilar Propiedad', 'Tasación', 'Consultas Generales']
-
-/** Error messages share text with the subject placeholder option, so options are ignored. */
-const findError = (message: string) => screen.findByText(message, { ignore: 'script, style, option' })
-
-/** A valid submission built from distinct contact data on every call. */
-function validValues(): Record<Field, string> {
-  const { contact } = buildSettings()
-  return {
-    fullName: contact.office,
-    email: contact.email,
-    phone: contact.phone,
-    subject: SUBJECTS[contact.email.length % SUBJECTS.length],
-    message: `Quisiera coordinar una visita. ${contact.schedule}`,
-  }
-}
-
-function setup() {
+function setup(settings = buildSettings()) {
   const user = userEvent.setup()
-  render(<ContactForm />)
-  const field = (name: Field) => screen.getByLabelText(LABELS[name])
-  const fill = async (values: Partial<Record<Field, string>>) => {
-    for (const [name, value] of Object.entries(values) as [Field, string][]) {
-      if (name === 'subject') {
-        if (value) await user.selectOptions(field(name), value)
-      } else if (value) {
-        await user.type(field(name), value)
-      }
-    }
+  renderWithSettings(<ContactForm />, settings)
+
+  const form = {
+    user,
+    settings,
+    name: () => screen.getByLabelText(/^Nombre/),
+    interest: () => screen.getByRole('combobox', { name: /Qué está buscando/ }),
+    message: () => screen.getByLabelText(/^Mensaje/),
+    submit: () => user.click(screen.getByRole('button', { name: 'Enviar por WhatsApp' })),
+    chooseInterest: async (interest: string) => {
+      await user.click(form.interest())
+      await user.click(screen.getByRole('option', { name: interest }))
+    },
+    /** The WhatsApp URL the form tried to open, parsed. */
+    opened: () => {
+      expect(openWindow).toHaveBeenCalledTimes(1)
+      const [url, target] = openWindow.mock.calls[0]
+      return { url: new URL(String(url)), target, text: new URL(String(url)).searchParams.get('text') ?? '' }
+    },
   }
-  const submit = () => user.click(screen.getByRole('button', { name: /Enviar Mensaje/ }))
-  return { user, field, fill, submit }
+  return form
 }
 
-describe('ContactForm', () => {
-  beforeEach(() => {
-    // The simulated submit logs the payload; keep the output clean.
-    vi.spyOn(console, 'log').mockImplementation(() => {})
-  })
-  afterEach(() => {
-    vi.useRealTimers()
-  })
+describe('ContactForm (WhatsApp)', () => {
+  it('asks for the name and what the person is looking for, without opening WhatsApp', async () => {
+    const form = setup()
 
-  it.each<[Field, string, string]>([
-    ['fullName', 'Al', 'El nombre debe tener al menos 3 caracteres'],
-    // Accepted by the browser's type=email check but rejected by the schema (no TLD)
-    ['email', 'contacto@inmobiliaria', 'Ingrese un email válido'],
-    ['phone', '1234567', 'Ingrese un teléfono válido'],
-    ['subject', '', 'Seleccione un asunto'],
-    ['message', 'Hola, ok', 'El mensaje debe tener al menos 10 caracteres'],
-  ])('rejects an invalid %s with its own message and does not send', async (name, invalid, message) => {
-    const { field, fill, submit } = setup()
+    await form.submit()
 
-    await fill({ ...validValues(), [name]: invalid })
-    await submit()
-
-    expect(await findError(message)).toBeInTheDocument()
-    expect(field(name)).toHaveAttribute('aria-invalid', 'true')
-    for (const other of Object.keys(LABELS) as Field[]) {
-      if (other !== name) expect(field(other)).toHaveAttribute('aria-invalid', 'false')
-    }
-    // A valid submit would lock the button immediately; an invalid one leaves it ready
-    expect(screen.getByRole('button', { name: /Enviar Mensaje/ })).toBeEnabled()
-    expect(screen.queryByText(SUCCESS_TITLE)).not.toBeInTheDocument()
+    expect(await screen.findByText('Ingrese su nombre')).toBeInTheDocument()
+    expect(screen.getByText('Seleccione qué está buscando')).toBeInTheDocument()
+    expect(openWindow).not.toHaveBeenCalled()
   })
 
-  it('shows every rule message when submitted empty', async () => {
-    const { submit } = setup()
+  it('rejects a name made only of spaces', async () => {
+    const form = setup()
+    await form.user.type(form.name(), '   ')
+    await form.chooseInterest(CONTACT_INTERESTS[0])
 
-    await submit()
+    await form.submit()
 
-    for (const message of [
-      'El nombre debe tener al menos 3 caracteres',
-      'Ingrese un email válido',
-      'Ingrese un teléfono válido',
-      'Seleccione un asunto',
-      'El mensaje debe tener al menos 10 caracteres',
-    ]) {
-      expect(await findError(message)).toBeInTheDocument()
-    }
+    expect(await screen.findByText('Ingrese su nombre')).toBeInTheDocument()
+    expect(openWindow).not.toHaveBeenCalled()
   })
 
-  it('accepts values exactly at each minimum length', async () => {
-    const { fill, submit } = setup()
+  it('opens the configured WhatsApp number in a new tab with the name and interest already written', async () => {
+    const settings = buildSettings({ whatsapp: { number: '+54 9 11 2345-6789' } })
+    const form = setup(settings)
+    const interest = CONTACT_INTERESTS[2]
 
-    await fill({ ...validValues(), fullName: 'Ana', phone: '12345678', message: 'Consulta!!' })
-    await submit()
+    await form.user.type(form.name(), 'Lucía Fernández')
+    await form.chooseInterest(interest)
+    await form.submit()
 
-    expect(screen.getByRole('button', { name: /Enviando/ })).toBeDisabled()
+    const opened = form.opened()
+    expect(opened.url.hostname).toBe('wa.me')
+    expect(opened.url.pathname).toBe('/5491123456789')
+    expect(opened.target).toBe('_blank')
+    expect(opened.text).toContain('Lucía Fernández')
+    expect(opened.text).toContain(interest)
   })
 
-  it('locks the form while sending, then confirms and resets the fields', async () => {
-    const { field, fill } = setup()
-    await fill(validValues())
+  it('does not require a message, and includes it when one is written', async () => {
+    const form = setup()
+    const message = 'Busco un PH de 3 ambientes con patio en zona norte.'
 
-    // The submit is simulated with a timeout: take control of the clock from here on.
-    // user-event is not used under fake timers because Testing Library's async wrapper
-    // waits on a real setTimeout(0), which would never fire.
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
-    fireEvent.click(screen.getByRole('button', { name: /Enviar Mensaje/ }))
-    // Let the async schema validation settle without moving the clock
-    await act(() => vi.advanceTimersByTimeAsync(0))
+    await form.user.type(form.name(), 'Martín')
+    await form.chooseInterest(CONTACT_INTERESTS[0])
+    await form.user.type(form.message(), message)
+    await form.submit()
 
-    expect(screen.getByRole('button', { name: /Enviando/ })).toBeDisabled()
-    for (const name of Object.keys(LABELS) as Field[]) expect(field(name)).toBeDisabled()
-    await act(() => vi.advanceTimersByTimeAsync(SUBMIT_DELAY_MS - 1))
-    expect(screen.queryByText(SUCCESS_TITLE)).not.toBeInTheDocument()
+    expect(form.opened().text).toContain(message)
+  })
 
-    await act(() => vi.advanceTimersByTimeAsync(1))
-    expect(screen.getByText(SUCCESS_TITLE)).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Enviar Mensaje/ })).not.toBeInTheDocument()
+  it('shows a confirmation with a link to reopen the same WhatsApp conversation', async () => {
+    const form = setup()
+    await form.user.type(form.name(), 'Martín')
+    await form.chooseInterest(CONTACT_INTERESTS[3])
+    await form.submit()
 
-    // The confirmation hides after a while and a blank, enabled form is back
-    await act(() => vi.advanceTimersByTimeAsync(SUCCESS_VISIBLE_MS - 1))
-    expect(screen.getByText(SUCCESS_TITLE)).toBeInTheDocument()
-    await act(() => vi.advanceTimersByTimeAsync(1))
-    expect(screen.queryByText(SUCCESS_TITLE)).not.toBeInTheDocument()
-    for (const name of Object.keys(LABELS) as Field[]) {
-      expect(field(name)).toHaveValue('')
-      expect(field(name)).toBeEnabled()
-    }
+    const link = await screen.findByRole('link', { name: /Abrir WhatsApp/ })
+    expect(link).toHaveAttribute('href', String(form.opened().url))
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(screen.queryByRole('button', { name: 'Enviar por WhatsApp' })).not.toBeInTheDocument()
+  })
+
+  it('lets the person write another request starting from an empty form', async () => {
+    const form = setup()
+    await form.user.type(form.name(), 'Martín')
+    await form.chooseInterest(CONTACT_INTERESTS[1])
+    await form.submit()
+
+    await form.user.click(await screen.findByRole('button', { name: 'Escribir otra consulta' }))
+
+    await waitFor(() => expect(form.name()).toHaveValue(''))
+    expect(form.interest()).toHaveTextContent('Seleccione una opción')
+    expect(form.message()).toHaveValue('')
+  })
+
+  it('does not ask for an email address anymore', () => {
+    setup()
+    expect(screen.queryByLabelText(/email/i)).not.toBeInTheDocument()
+    expect(screen.queryByRole('textbox', { name: /email/i })).not.toBeInTheDocument()
   })
 })

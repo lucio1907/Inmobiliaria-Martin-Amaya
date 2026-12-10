@@ -22,7 +22,7 @@ export default function ContactSection() {
           />
           <ScrollReveal delay={0.1}>
             <p className="text-base leading-relaxed text-ink-soft md:text-lg">
-              Estamos a su disposición para asesorarlo. Contáctenos y un especialista se comunicará con usted a la brevedad.
+              Estamos a su disposición para asesorarlo. Escríbanos por WhatsApp y un especialista le responderá a la brevedad.
             </p>
           </ScrollReveal>
         </div>
