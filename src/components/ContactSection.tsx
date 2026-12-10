@@ -2,7 +2,7 @@
 
 import { useSettings } from '@/components/SettingsProvider'
 import ContactForm from '@/components/ContactForm'
-import { MapPin, Phone, Mail, Clock } from 'lucide-react'
+import { MapPin, Phone, Clock } from 'lucide-react'
 import ScrollReveal from './ScrollReveal'
 import TextReveal from './motion/TextReveal'
 
@@ -22,7 +22,7 @@ export default function ContactSection() {
           />
           <ScrollReveal delay={0.1}>
             <p className="text-base leading-relaxed text-ink-soft md:text-lg">
-              Estamos a su disposición para asesorarlo. Contáctenos y un especialista se comunicará con usted a la brevedad.
+              Estamos a su disposición para asesorarlo. Escríbanos por WhatsApp y un especialista le responderá a la brevedad.
             </p>
           </ScrollReveal>
         </div>
@@ -60,20 +60,6 @@ export default function ContactSection() {
                     </a>
                     <a href={`tel:${settings.contact.phone.replace(/[^0-9]/g, '')}`} className="link-underline transition-colors hover:text-ink">
                       {settings.contact.phone || "+54 11 4321-8765"} (Fijo)
-                    </a>
-                  </p>
-                </div>
-              </div>
-
-              <div className="group flex items-start gap-5 py-6">
-                <div className={iconClassName}>
-                  <Mail size={16} strokeWidth={1.5} />
-                </div>
-                <div className="min-w-0">
-                  <h4 className="mb-1 text-sm font-medium text-ink">Email</h4>
-                  <p className="text-sm leading-relaxed text-ink-soft">
-                    <a href={`mailto:${settings.contact.email || "contacto@inmobiliariaamaya.com"}`} className="link-underline break-all transition-colors hover:text-ink">
-                      {settings.contact.email || "contacto@inmobiliariaamaya.com"}
                     </a>
                   </p>
                 </div>
