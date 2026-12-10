@@ -1,13 +1,21 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useId } from 'react'
 import { useRouter } from 'next/navigation'
 import { Property } from '@/types/property'
 import { createProperty, updateProperty } from '@/app/actions/properties'
 import { deleteCloudinaryImage } from '@/app/actions/cloudinary'
 import { CldUploadWidget, CldImage } from 'next-cloudinary'
-import { Trash2, Image as ImageIcon, Loader2 } from 'lucide-react'
+import { Trash2, Image as ImageIcon, Loader2, Check } from 'lucide-react'
 import Select, { SelectOption } from '@/components/ui/Select'
+import {
+  AMENITY_OPTIONS,
+  CONDITION_OPTIONS,
+  DISPOSITION_OPTIONS,
+  ORIENTATION_OPTIONS,
+  TERM_OPTIONS,
+  garageCount,
+} from '@/lib/property-options'
 
 const OPERATION_OPTIONS: SelectOption<Property['operation']>[] = [
   { value: 'Venta', label: 'Venta' },
@@ -26,11 +34,87 @@ const CURRENCY_OPTIONS: SelectOption<Property['currency']>[] = [
   { value: 'ARS', label: 'ARS' },
 ]
 
+const UNSPECIFIED = { value: '', label: 'Sin especificar' } as const
+
+/** Numeric input where an empty field means "not set" (undefined). */
+function NumberField({
+  label,
+  value,
+  onChange,
+  required = false,
+  placeholder,
+}: {
+  label: string
+  value: number | undefined
+  onChange: (value: number | undefined) => void
+  required?: boolean
+  placeholder?: string
+}) {
+  const id = useId()
+  return (
+    <div>
+      <label htmlFor={id} className="field-label">{label}</label>
+      <input
+        id={id}
+        type="number"
+        min={0}
+        required={required}
+        placeholder={placeholder}
+        className="field-input"
+        value={value ?? ''}
+        onChange={(e) => onChange(e.target.value === '' ? undefined : Number(e.target.value))}
+      />
+    </div>
+  )
+}
+
+/** Compact multi-select rendered as toggleable chips. */
+function ChipGroup<T extends string>({
+  options,
+  selected,
+  onChange,
+}: {
+  options: { value: T; label: string }[]
+  selected: T[]
+  onChange: (next: T[]) => void
+}) {
+  const toggle = (value: T) =>
+    onChange(selected.includes(value) ? selected.filter((item) => item !== value) : [...selected, value])
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      {options.map((option) => {
+        const isOn = selected.includes(option.value)
+        return (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={isOn}
+            onClick={() => toggle(option.value)}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm transition-colors duration-200 ${
+              isOn
+                ? 'border-accent bg-accent-soft text-accent-strong'
+                : 'border-line text-ink-soft hover:border-line-strong hover:text-ink'
+            }`}
+          >
+            {isOn && <Check size={13} strokeWidth={2} />}
+            {option.label}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+function SubsectionTitle({ children }: { children: React.ReactNode }) {
+  return <h3 className="mb-5 text-sm font-medium text-ink">{children}</h3>
+}
+
 export default function PropertyForm({ initialData, isEditing = false }: { initialData?: Property, isEditing?: boolean }) {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
-  const [formData, setFormData] = useState<Omit<Property, 'id' | 'createdAt'>>(
-    initialData || {
+  const [formData, setFormData] = useState<Omit<Property, 'id' | 'createdAt'>>(() => {
+    const base: Omit<Property, 'id' | 'createdAt'> = initialData || {
       slug: '',
       title: '',
       description: '',
@@ -51,7 +135,12 @@ export default function PropertyForm({ initialData, isEditing = false }: { initi
       status: 'available',
       featured: false,
     }
-  )
+    // Older properties only stored a yes/no garage flag
+    return { ...base, features: { ...base.features, garages: garageCount(base.features) } }
+  })
+
+  const setFeatures = (patch: Partial<Property['features']>) =>
+    setFormData(prev => ({ ...prev, features: { ...prev.features, ...patch } }))
 
   // Auto-generate slug from title
   useEffect(() => {
@@ -193,7 +282,11 @@ export default function PropertyForm({ initialData, isEditing = false }: { initi
 
       <div className="card p-6 md:p-8 lg:p-10">
         <h2 className="font-display text-2xl md:text-3xl text-ink mb-8 border-b border-line pb-4">Ubicación y Características</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+        <div className="space-y-10">
+          <section>
+            <SubsectionTitle>Ubicación</SubsectionTitle>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <label className="field-label">Ciudad / Barrio</label>
             <input 
@@ -221,106 +314,175 @@ export default function PropertyForm({ initialData, isEditing = false }: { initi
               }))}
             />
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="field-label">m² Totales</label>
-              <input 
-                type="number" required
-                className="field-input"
-                value={formData.features.m2_total === 0 ? '' : formData.features.m2_total}
-                onChange={(e) => {
-                  const val = e.target.value === '' ? 0 : Number(e.target.value);
-                  setFormData(prev => ({ ...prev, features: { ...prev.features, m2_total: val } }));
-                }}
+            </div>
+          </section>
+
+          <section className="border-t border-line pt-8">
+            <SubsectionTitle>Superficie</SubsectionTitle>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <NumberField
+                label="m² Totales"
+                required
+                value={formData.features.m2_total === 0 ? undefined : formData.features.m2_total}
+                onChange={(v) => setFeatures({ m2_total: v ?? 0 })}
               />
+              {formData.type === 'Lote' ? (
+                <>
+                  <NumberField
+                    label="Frente (m)"
+                    value={formData.features.dimensions?.front === 0 ? undefined : formData.features.dimensions?.front}
+                    onChange={(v) => setFeatures({ dimensions: { ...formData.features.dimensions!, front: v ?? 0 } })}
+                  />
+                  <NumberField
+                    label="Fondo (m)"
+                    value={formData.features.dimensions?.depth === 0 ? undefined : formData.features.dimensions?.depth}
+                    onChange={(v) => setFeatures({ dimensions: { ...formData.features.dimensions!, depth: v ?? 0 } })}
+                  />
+                </>
+              ) : (
+                <>
+                  <NumberField
+                    label="m² Cubiertos"
+                    value={formData.features.m2_covered}
+                    onChange={(v) => setFeatures({ m2_covered: v })}
+                  />
+                  <NumberField
+                    label="m² Semicubiertos"
+                    value={formData.features.m2_semicovered}
+                    onChange={(v) => setFeatures({ m2_semicovered: v })}
+                  />
+                  {formData.type !== 'Depto' && (
+                    <NumberField
+                      label="m² Terreno"
+                      value={formData.features.m2_land}
+                      onChange={(v) => setFeatures({ m2_land: v })}
+                    />
+                  )}
+                </>
+              )}
             </div>
-            {formData.type === 'Lote' && (
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="field-label">Frente (m)</label>
-                  <input 
-                    type="number"
-                    className="field-input"
-                    value={formData.features.dimensions?.front === 0 ? '' : formData.features.dimensions?.front}
-                    onChange={(e) => {
-                      const val = e.target.value === '' ? 0 : Number(e.target.value);
-                      setFormData(prev => ({ 
-                        ...prev, 
-                        features: { 
-                          ...prev.features, 
-                          dimensions: { ...prev.features.dimensions!, front: val } 
-                        } 
-                      }));
-                    }}
-                  />
-                </div>
-                <div>
-                  <label className="field-label">Fondo (m)</label>
-                  <input 
-                    type="number"
-                    className="field-input"
-                    value={formData.features.dimensions?.depth === 0 ? '' : formData.features.dimensions?.depth}
-                    onChange={(e) => {
-                      const val = e.target.value === '' ? 0 : Number(e.target.value);
-                      setFormData(prev => ({ 
-                        ...prev, 
-                        features: { 
-                          ...prev.features, 
-                          dimensions: { ...prev.features.dimensions!, depth: val } 
-                        } 
-                      }));
-                    }}
-                  />
-                </div>
-              </div>
-            )}
-            {formData.type !== 'Lote' && (
-              <div>
-                <label className="field-label">Ambientes</label>
-                <input 
-                  type="number" required
-                  className="field-input"
-                  value={formData.features.rooms === 0 ? '' : formData.features.rooms}
-                  onChange={(e) => {
-                    const val = e.target.value === '' ? 0 : Number(e.target.value);
-                    setFormData(prev => ({ ...prev, features: { ...prev.features, rooms: val } }));
-                  }}
-                />
-              </div>
-            )}
-          </div>
+          </section>
+
           {formData.type !== 'Lote' && (
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="field-label">Baños</label>
-                <input 
-                  type="number" required
-                  className="field-input"
-                  value={formData.features.bathrooms === 0 ? '' : formData.features.bathrooms}
-                  onChange={(e) => {
-                    const val = e.target.value === '' ? 0 : Number(e.target.value);
-                    setFormData(prev => ({ ...prev, features: { ...prev.features, bathrooms: val } }));
-                  }}
+            <section className="border-t border-line pt-8">
+              <SubsectionTitle>Distribución</SubsectionTitle>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <NumberField
+                  label="Ambientes"
+                  required
+                  value={formData.features.rooms === 0 ? undefined : formData.features.rooms}
+                  onChange={(v) => setFeatures({ rooms: v ?? 0 })}
+                />
+                <NumberField
+                  label="Dormitorios"
+                  value={formData.features.bedrooms}
+                  onChange={(v) => setFeatures({ bedrooms: v })}
+                />
+                <NumberField
+                  label="Baños"
+                  required
+                  value={formData.features.bathrooms === 0 ? undefined : formData.features.bathrooms}
+                  onChange={(v) => setFeatures({ bathrooms: v ?? 0 })}
+                />
+                <NumberField
+                  label="Cocheras"
+                  value={formData.features.garages || undefined}
+                  onChange={(v) => setFeatures({ garages: v ?? 0, garage: (v ?? 0) > 0 })}
                 />
               </div>
-              <div className="flex items-center pt-6">
-                 <label className="flex items-center gap-3 cursor-pointer select-none group">
-                   <div className="relative flex items-center justify-center">
-                     <input 
-                       type="checkbox"
-                       className="peer w-5 h-5 rounded border border-line-strong bg-surface transition-colors duration-200 cursor-pointer appearance-none checked:bg-accent checked:border-accent focus-visible:ring-2 focus-visible:ring-accent/15"
-                       checked={formData.features.garage}
-                       onChange={(e) => setFormData(prev => ({ ...prev, features: { ...prev.features, garage: e.target.checked } }))}
-                     />
-                     <svg className="absolute w-3.5 h-3.5 text-canvas pointer-events-none opacity-0 peer-checked:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                       <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                     </svg>
-                   </div>
-                   <span className="text-sm text-ink-soft group-hover:text-ink transition-colors">Tiene Cochera</span>
-                 </label>
-              </div>
-            </div>
+            </section>
           )}
+
+          {formData.type !== 'Lote' && (
+            <section className="border-t border-line pt-8">
+              <SubsectionTitle>Estado y costos</SubsectionTitle>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <NumberField
+                  label="Antigüedad (años)"
+                  placeholder="0 = a estrenar"
+                  value={formData.features.age}
+                  onChange={(v) => setFeatures({ age: v })}
+                />
+                <div>
+                  <label htmlFor="property-condition" className="field-label">Estado</label>
+                  <Select
+                    id="property-condition"
+                    value={formData.features.condition ?? ''}
+                    onChange={(v) => setFeatures({ condition: v || undefined })}
+                    options={[UNSPECIFIED, ...CONDITION_OPTIONS]}
+                  />
+                </div>
+                <NumberField
+                  label="Expensas (ARS / mes)"
+                  value={formData.expenses}
+                  onChange={(v) => setFormData(prev => ({ ...prev, expenses: v }))}
+                />
+              </div>
+            </section>
+          )}
+
+          {formData.type === 'Depto' && (
+            <section className="border-t border-line pt-8">
+              <SubsectionTitle>Departamento</SubsectionTitle>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label htmlFor="property-floor" className="field-label">Piso</label>
+                  <input
+                    id="property-floor"
+                    type="text"
+                    placeholder="ej: 3 o PB"
+                    className="field-input"
+                    value={formData.features.floor ?? ''}
+                    onChange={(e) => setFeatures({ floor: e.target.value || undefined })}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="property-disposition" className="field-label">Disposición</label>
+                  <Select
+                    id="property-disposition"
+                    value={formData.features.disposition ?? ''}
+                    onChange={(v) => setFeatures({ disposition: v || undefined })}
+                    options={[UNSPECIFIED, ...DISPOSITION_OPTIONS]}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="property-orientation" className="field-label">Orientación</label>
+                  <Select
+                    id="property-orientation"
+                    value={formData.features.orientation ?? ''}
+                    onChange={(v) => setFeatures({ orientation: v || undefined })}
+                    options={[UNSPECIFIED, ...ORIENTATION_OPTIONS]}
+                  />
+                </div>
+              </div>
+            </section>
+          )}
+        </div>
+      </div>
+
+      <div className="card p-6 md:p-8 lg:p-10">
+        <h2 className="font-display text-2xl md:text-3xl text-ink mb-2">Comodidades y Condiciones</h2>
+        <p className="mb-8 border-b border-line pb-4 text-sm text-ink-faint">Selecciona solo las que apliquen.</p>
+
+        <div className="space-y-8">
+          {formData.type !== 'Lote' && (
+            <section>
+              <SubsectionTitle>Comodidades</SubsectionTitle>
+              <ChipGroup
+                options={AMENITY_OPTIONS}
+                selected={formData.amenities ?? []}
+                onChange={(amenities) => setFormData(prev => ({ ...prev, amenities }))}
+              />
+            </section>
+          )}
+          <section className={formData.type === 'Lote' ? '' : 'border-t border-line pt-8'}>
+            <SubsectionTitle>Condiciones comerciales</SubsectionTitle>
+            <ChipGroup
+              options={TERM_OPTIONS}
+              selected={formData.terms ?? []}
+              onChange={(terms) => setFormData(prev => ({ ...prev, terms }))}
+            />
+          </section>
         </div>
       </div>
 
