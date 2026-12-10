@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Search, Home, Building2, Map, LayoutGrid, Star } from 'lucide-react'
+import { Search, Home, Building2, Map, LayoutGrid } from 'lucide-react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { clsx, type ClassValue } from 'clsx'
 import { twMerge } from 'tailwind-merge'
@@ -47,7 +47,6 @@ export default function SearchHero() {
   const veilOpacity = useTransform(scrollYProgress, [0, 1], [0, 0.6])
   const contentY = useTransform(scrollYProgress, [0, 1], ['0%', '-35%'])
   const contentOpacity = useTransform(scrollYProgress, [0, 0.6], [1, 0])
-  const cardY = useTransform(scrollYProgress, [0, 1], [0, -160])
   const searchY = useTransform(scrollYProgress, [0, 1], [0, -60])
   const searchOpacity = useTransform(scrollYProgress, [0.2, 0.8], [1, 0])
   const depth = <T,>(style: T) => (prefersReducedMotion ? undefined : style)
@@ -121,25 +120,6 @@ export default function SearchHero() {
               </div>
             </motion.div>
           </div>
-
-          {/* Service card, over the photo on large screens: fastest layer */}
-          <motion.div style={depth({ y: cardY })} className="hidden shrink-0 lg:block">
-            <motion.div {...riseIn(1)} className="card p-5 text-ink">
-              <div className="flex items-center gap-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent-soft">
-                  <Home className="text-accent" size={18} strokeWidth={1.5} />
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-ink">Excelente Servicio</p>
-                  <div className="mt-1 flex gap-0.5 text-accent">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} size={11} strokeWidth={1.5} className="fill-accent" />
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
         </motion.div>
 
         {/* Search bar docked at the base of the hero */}
