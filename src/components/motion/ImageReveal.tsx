@@ -12,6 +12,16 @@ interface ImageRevealProps {
   immediate?: boolean
 }
 
+const clipVariants = {
+  hidden: { clipPath: 'inset(100% 0% 0% 0%)' },
+  visible: { clipPath: 'inset(0% 0% 0% 0%)' },
+}
+
+const zoomVariants = {
+  hidden: { scale: 1.08 },
+  visible: { scale: 1 },
+}
+
 /**
  * Curtain reveal for media: the frame unveils from bottom to top while the
  * content settles from a slight zoom. Wrap an <Image>/<CldImage> with it.
@@ -22,28 +32,31 @@ export default function ImageReveal({
   delay = 0,
   immediate = false,
 }: ImageRevealProps) {
-  const trigger = immediate
-    ? { animate: 'visible' }
-    : { whileInView: 'visible', viewport: { once: true, margin: '-60px' } }
-
-  return (
+  // In immediate mode the curtain drives itself; otherwise it follows the observer wrapper
+  const curtain = (
     <motion.div
-      initial="hidden"
-      {...trigger}
-      variants={{
-        hidden: { clipPath: 'inset(100% 0% 0% 0%)' },
-        visible: { clipPath: 'inset(0% 0% 0% 0%)' },
-      }}
+      {...(immediate ? { initial: 'hidden', animate: 'visible' } : {})}
+      variants={clipVariants}
       transition={{ duration: 1.2, delay, ease: EASE_OUT_EXPO }}
       className={`overflow-hidden ${className}`}
     >
       <motion.div
         className="h-full w-full"
-        variants={{ hidden: { scale: 1.08 }, visible: { scale: 1 } }}
+        variants={zoomVariants}
         transition={{ duration: 1.6, delay, ease: EASE_OUT_EXPO }}
       >
         {children}
       </motion.div>
+    </motion.div>
+  )
+
+  if (immediate) return curtain
+
+  // Observe an unclipped wrapper: browsers measure visibility after clip-path,
+  // so a fully clipped element never registers as in view and would stay hidden.
+  return (
+    <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-60px' }}>
+      {curtain}
     </motion.div>
   )
 }
