@@ -40,6 +40,8 @@ export default function DeleteModal({ isOpen, onClose, onConfirm, title }: Delet
                   <AlertTriangle className="text-danger" size={20} strokeWidth={1.5} />
                 </div>
                 <button
+                  type="button"
+                  aria-label="Cerrar"
                   onClick={onClose}
                   className="p-2 text-ink-faint hover:text-ink hover:bg-muted rounded-lg transition-colors"
                 >

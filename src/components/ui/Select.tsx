@@ -16,6 +16,8 @@ interface SelectProps<T extends string> {
   options: readonly SelectOption<T>[]
   /** Id for the trigger button, so a <label htmlFor> can point at it. */
   id?: string
+  /** Accessible name when there is no visible <label> pointing at `id`. */
+  ariaLabel?: string
   className?: string
   disabled?: boolean
 }
@@ -30,6 +32,7 @@ export default function Select<T extends string>({
   onChange,
   options,
   id,
+  ariaLabel,
   className = '',
   disabled = false,
 }: SelectProps<T>) {
@@ -123,6 +126,7 @@ export default function Select<T extends string>({
         id={triggerId}
         type="button"
         role="combobox"
+        aria-label={ariaLabel}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         aria-controls={listboxId}

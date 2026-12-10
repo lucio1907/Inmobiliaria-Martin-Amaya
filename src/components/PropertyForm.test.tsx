@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { buildProperty } from '@/test/factories'
@@ -47,7 +47,8 @@ const queryField = (label: string) => screen.queryByLabelText(new RegExp(`^${esc
  * Some labels are not associated with their control (no htmlFor/id), so the control is
  * located inside the block that holds the visible label.
  */
-const fieldBlock = (label: string) => screen.getByText(label, { selector: 'label' }).parentElement!
+/** Finds a control by its visible label; required labels end with an aria-hidden `*`. */
+const byLabel = (label: string) => screen.getByLabelText(new RegExp(`^${label.replace(/[()]/g, '\\$&')}\\*?$`))
 
 const subsection = (name: string) => screen.queryByRole('heading', { level: 3, name })
 
@@ -63,13 +64,13 @@ function setup(props: { initialData?: Property; isEditing?: boolean } = {}) {
   return {
     user,
     view,
-    title: () => within(fieldBlock('Título de la Propiedad')).getByRole('textbox'),
-    description: () => within(fieldBlock('Descripción')).getByRole('textbox'),
-    price: () => within(fieldBlock('Precio')).getByRole('spinbutton'),
-    currency: () => within(fieldBlock('Precio')).getByRole('combobox'),
-    slug: () => within(fieldBlock('Slug (URL)')).getByRole('textbox'),
-    city: () => within(fieldBlock('Ciudad / Barrio')).getByRole('textbox'),
-    addressOrCoordinates: (label: 'Dirección' | 'Coordenadas') => within(fieldBlock(label)).getByRole('textbox'),
+    title: () => byLabel('Título de la Propiedad'),
+    description: () => byLabel('Descripción'),
+    price: () => byLabel('Precio'),
+    currency: () => screen.getByRole('combobox', { name: 'Moneda' }),
+    slug: () => byLabel('Slug (URL)'),
+    city: () => byLabel('Ciudad / Barrio'),
+    addressOrCoordinates: (label: 'Dirección' | 'Coordenadas') => byLabel(label),
     chooseType: (type: PropertyType) => chooseFromSelect(screen.getByRole('combobox', { name: 'Tipo' }), TYPE_LABEL[type]),
     chooseFromSelect,
     submit: () =>
@@ -126,7 +127,7 @@ describe('PropertyForm', () => {
       for (const label of ['m² Totales', 'm² Cubiertos', 'm² Semicubiertos', 'm² Terreno']) {
         expect(field(label)).toBeInTheDocument()
       }
-      expect(fieldBlock('Dirección')).toBeInTheDocument()
+      expect(byLabel('Dirección')).toBeInTheDocument()
     })
 
     it('reduces a lot to location, surface with front/depth and commercial terms', async () => {
@@ -434,8 +435,7 @@ describe('PropertyForm', () => {
       const form = setup({ initialData: property, isEditing: true })
       expect(screen.getByText('PORTADA')).toBeInTheDocument()
 
-      // Each thumbnail's delete control is an icon-only button
-      const removeButtons = screen.getAllByRole('button', { name: '' })
+      const removeButtons = screen.getAllByRole('button', { name: /^Eliminar imagen/ })
       expect(removeButtons).toHaveLength(property.images.length)
       await form.user.click(removeButtons[0])
 

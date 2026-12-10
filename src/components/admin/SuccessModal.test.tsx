@@ -44,7 +44,7 @@ describe('SuccessModal', () => {
   it('closes from the icon button', async () => {
     const { user, onClose } = setup()
     // The close icon button has no accessible name; it is the only unnamed button.
-    await user.click(screen.getByRole('button', { name: '' }))
+    await user.click(screen.getByRole('button', { name: 'Cerrar' }))
 
     expect(onClose).toHaveBeenCalledTimes(1)
   })

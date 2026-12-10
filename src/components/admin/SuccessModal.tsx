@@ -40,6 +40,8 @@ export default function SuccessModal({ isOpen, onClose, title, message }: Succes
                   <CheckCircle2 className="text-accent" size={20} strokeWidth={1.5} />
                 </div>
                 <button
+                  type="button"
+                  aria-label="Cerrar"
                   onClick={onClose}
                   className="p-2 text-ink-faint hover:text-ink hover:bg-muted rounded-lg transition-colors"
                 >

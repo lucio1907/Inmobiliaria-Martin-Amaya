@@ -220,8 +220,9 @@ export default function PropertyForm({ initialData, isEditing = false }: { initi
         <h2 className="font-display text-2xl md:text-3xl text-ink mb-8 border-b border-line pb-4">Información General</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <div className="md:col-span-2">
-            <label className="field-label">Título de la Propiedad<RequiredMark /></label>
+            <label htmlFor="property-title" className="field-label">Título de la Propiedad<RequiredMark /></label>
             <input 
+              id="property-title"
               type="text" 
               required
               className="field-input"
@@ -230,8 +231,9 @@ export default function PropertyForm({ initialData, isEditing = false }: { initi
             />
           </div>
           <div className="md:col-span-2">
-            <label className="field-label">Descripción<RequiredMark /></label>
+            <label htmlFor="property-description" className="field-label">Descripción<RequiredMark /></label>
             <textarea 
+              id="property-description"
               rows={5}
               required
               className="field-input resize-none"
@@ -258,15 +260,17 @@ export default function PropertyForm({ initialData, isEditing = false }: { initi
             />
           </div>
           <div>
-            <label className="field-label">Precio<RequiredMark /></label>
+            <label htmlFor="property-price" className="field-label">Precio<RequiredMark /></label>
             <div className="flex gap-3">
               <Select
+                ariaLabel="Moneda"
                 className="w-28 shrink-0"
                 value={formData.currency}
                 onChange={(currency) => setFormData(prev => ({ ...prev, currency }))}
                 options={CURRENCY_OPTIONS}
               />
               <input 
+                id="property-price"
                 type="number" 
                 required
                 className="field-input flex-grow"
@@ -279,8 +283,9 @@ export default function PropertyForm({ initialData, isEditing = false }: { initi
             </div>
           </div>
           <div>
-            <label className="field-label">Slug (URL)</label>
+            <label htmlFor="property-slug" className="field-label">Slug (URL)</label>
             <input 
+              id="property-slug"
               type="text" 
               placeholder="ej: casa-moderna-en-nordelta"
               className="field-input"
@@ -299,8 +304,9 @@ export default function PropertyForm({ initialData, isEditing = false }: { initi
             <SubsectionTitle>Ubicación</SubsectionTitle>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label className="field-label">Ciudad / Barrio<RequiredMark /></label>
+            <label htmlFor="property-city" className="field-label">Ciudad / Barrio<RequiredMark /></label>
             <input 
+              id="property-city"
               type="text" required
               className="field-input"
               value={formData.location.city}
@@ -308,11 +314,12 @@ export default function PropertyForm({ initialData, isEditing = false }: { initi
             />
           </div>
           <div>
-            <label className="field-label">
+            <label htmlFor="property-address" className="field-label">
               {formData.type === 'Lote' ? 'Coordenadas' : 'Dirección'}
               <RequiredMark />
             </label>
             <input 
+              id="property-address"
               type="text" required
               className="field-input"
               placeholder={formData.type === 'Lote' ? 'ej: -34.8656, -58.5355' : 'ej: Calle Falsa 123'}
@@ -518,6 +525,7 @@ export default function PropertyForm({ initialData, isEditing = false }: { initi
                   <div className="absolute inset-0 bg-ink/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                   <button 
                     type="button"
+                    aria-label={`Eliminar imagen ${i + 1}`}
                     onClick={() => removeImage(i)}
                     className="absolute inset-0 m-auto w-9 h-9 flex items-center justify-center bg-surface text-danger hover:bg-danger hover:text-canvas rounded-full opacity-0 group-hover:opacity-100 transition-all duration-300 ease-out-expo"
                   >

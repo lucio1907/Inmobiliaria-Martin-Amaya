@@ -48,7 +48,7 @@ describe('DeleteModal', () => {
   it('closes from the icon button without confirming', async () => {
     const { user, onConfirm, onClose } = setup()
     // The close icon button has no accessible name; it is the only unnamed button.
-    await user.click(screen.getByRole('button', { name: '' }))
+    await user.click(screen.getByRole('button', { name: 'Cerrar' }))
 
     expect(onClose).toHaveBeenCalledTimes(1)
     expect(onConfirm).not.toHaveBeenCalled()
