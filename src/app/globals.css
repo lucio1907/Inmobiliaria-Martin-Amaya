@@ -93,9 +93,12 @@ input[type="button"] {
   cursor: pointer;
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
+/* Default focus ring. Kept in the base layer so components can override it with utilities. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
 }
 
 /* Remove arrows from number inputs */

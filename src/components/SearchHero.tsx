@@ -174,7 +174,7 @@ export default function SearchHero() {
             <div aria-hidden className="hidden h-8 w-px bg-line lg:block" />
 
             <div className="flex flex-grow flex-col items-stretch gap-2 border-t border-line pt-2 sm:flex-row sm:items-center lg:border-t-0 lg:pt-0">
-              <div className="flex flex-grow items-center rounded-full px-4 transition-colors duration-300 focus-within:bg-muted">
+              <div className="flex flex-grow items-center rounded-full px-4 ring-accent transition-[background-color,box-shadow] duration-300 focus-within:bg-muted focus-within:ring-1">
                 <Search className="mr-3 shrink-0 text-ink-faint" size={16} strokeWidth={1.5} />
                 <input
                   type="text"
