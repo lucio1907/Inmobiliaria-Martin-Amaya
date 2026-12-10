@@ -7,6 +7,24 @@ import { createProperty, updateProperty } from '@/app/actions/properties'
 import { deleteCloudinaryImage } from '@/app/actions/cloudinary'
 import { CldUploadWidget, CldImage } from 'next-cloudinary'
 import { Trash2, Image as ImageIcon, Loader2 } from 'lucide-react'
+import Select, { SelectOption } from '@/components/ui/Select'
+
+const OPERATION_OPTIONS: SelectOption<Property['operation']>[] = [
+  { value: 'Venta', label: 'Venta' },
+  { value: 'Alquiler', label: 'Alquiler' },
+]
+
+const TYPE_OPTIONS: SelectOption<Property['type']>[] = [
+  { value: 'Casa', label: 'Casa' },
+  { value: 'Depto', label: 'Departamento' },
+  { value: 'Lote', label: 'Lote/Terreno' },
+  { value: 'Local', label: 'Local Comercial' },
+]
+
+const CURRENCY_OPTIONS: SelectOption<Property['currency']>[] = [
+  { value: 'USD', label: 'USD' },
+  { value: 'ARS', label: 'ARS' },
+]
 
 export default function PropertyForm({ initialData, isEditing = false }: { initialData?: Property, isEditing?: boolean }) {
   const router = useRouter()
@@ -122,40 +140,32 @@ export default function PropertyForm({ initialData, isEditing = false }: { initi
             />
           </div>
           <div>
-            <label className="field-label">Operación</label>
-            <select 
-              className="field-input appearance-none"
+            <label htmlFor="property-operation" className="field-label">Operación</label>
+            <Select
+              id="property-operation"
               value={formData.operation}
-              onChange={(e) => setFormData(prev => ({ ...prev, operation: e.target.value as any }))}
-            >
-              <option value="Venta">Venta</option>
-              <option value="Alquiler">Alquiler</option>
-            </select>
+              onChange={(operation) => setFormData(prev => ({ ...prev, operation }))}
+              options={OPERATION_OPTIONS}
+            />
           </div>
           <div>
-            <label className="field-label">Tipo</label>
-            <select 
-              className="field-input appearance-none"
+            <label htmlFor="property-type" className="field-label">Tipo</label>
+            <Select
+              id="property-type"
               value={formData.type}
-              onChange={(e) => setFormData(prev => ({ ...prev, type: e.target.value as any }))}
-            >
-              <option value="Casa">Casa</option>
-              <option value="Depto">Departamento</option>
-              <option value="Lote">Lote/Terreno</option>
-              <option value="Local">Local Comercial</option>
-            </select>
+              onChange={(type) => setFormData(prev => ({ ...prev, type }))}
+              options={TYPE_OPTIONS}
+            />
           </div>
           <div>
             <label className="field-label">Precio</label>
             <div className="flex gap-3">
-              <select 
-                className="field-input w-28"
+              <Select
+                className="w-28 shrink-0"
                 value={formData.currency}
-                onChange={(e) => setFormData(prev => ({ ...prev, currency: e.target.value as any }))}
-              >
-                <option value="USD">USD</option>
-                <option value="ARS">ARS</option>
-              </select>
+                onChange={(currency) => setFormData(prev => ({ ...prev, currency }))}
+                options={CURRENCY_OPTIONS}
+              />
               <input 
                 type="number" 
                 required
