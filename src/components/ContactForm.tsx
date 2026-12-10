@@ -1,188 +1,141 @@
 'use client'
 
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import * as z from 'zod'
-import { Send, Loader2, CheckCircle2, ChevronDown } from 'lucide-react'
+import { MessageCircle } from 'lucide-react'
+import Select from '@/components/ui/Select'
+import { useSettings } from '@/components/SettingsProvider'
+import { buildContactMessage, buildWhatsAppUrl, CONTACT_INTERESTS } from '@/lib/whatsapp'
 
-// Definimos el esquema de validación con Zod
+const MESSAGE_MAX_LENGTH = 500
+
 const contactSchema = z.object({
-  fullName: z.string().min(3, { message: "El nombre debe tener al menos 3 caracteres" }),
-  email: z.string().email({ message: "Ingrese un email válido" }),
-  phone: z.string().min(8, { message: "Ingrese un teléfono válido" }),
-  subject: z.string().min(1, { message: "Seleccione un asunto" }),
-  message: z.string().min(10, { message: "El mensaje debe tener al menos 10 caracteres" })
+  name: z.string().trim().min(2, { message: 'Ingrese su nombre' }),
+  // The empty placeholder is a valid input value but never a valid answer
+  interest: z
+    .union([z.literal(''), z.enum(CONTACT_INTERESTS)])
+    .pipe(z.enum(CONTACT_INTERESTS, { message: 'Seleccione qué está buscando' })),
+  message: z
+    .string()
+    .max(MESSAGE_MAX_LENGTH, { message: `El mensaje puede tener hasta ${MESSAGE_MAX_LENGTH} caracteres` }),
 })
 
-type ContactFormValues = z.infer<typeof contactSchema>
+type ContactFormInput = z.input<typeof contactSchema>
+type ContactFormValues = z.output<typeof contactSchema>
 
+const INTEREST_OPTIONS = [
+  { value: '' as const, label: 'Seleccione una opción' },
+  ...CONTACT_INTERESTS.map((interest) => ({ value: interest, label: interest })),
+]
+
+/**
+ * Collects a short contact request and continues the conversation on WhatsApp
+ * with the message already written. Nothing is sent to a server.
+ */
 export default function ContactForm() {
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [isSuccess, setIsSuccess] = useState(false)
+  const settings = useSettings()
+  const [whatsAppUrl, setWhatsAppUrl] = useState<string | null>(null)
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
-    formState: { errors }
-  } = useForm<ContactFormValues>({
+    formState: { errors },
+  } = useForm<ContactFormInput, unknown, ContactFormValues>({
     resolver: zodResolver(contactSchema),
-    defaultValues: {
-      fullName: '',
-      email: '',
-      phone: '',
-      subject: '',
-      message: ''
-    }
+    defaultValues: { name: '', interest: '', message: '' },
   })
 
-  const onSubmit = async (data: ContactFormValues) => {
-    setIsSubmitting(true)
-
-    // Simulamos un envío a una API
-    await new Promise(resolve => setTimeout(resolve, 1500))
-
-    console.log("Formulario enviado:", data)
-    setIsSubmitting(false)
-    setIsSuccess(true)
-    reset()
-
-    // Ocultar mensaje de éxito después de 5 segundos
-    setTimeout(() => {
-      setIsSuccess(false)
-    }, 5000)
+  const onSubmit = (data: ContactFormValues) => {
+    const url = buildWhatsAppUrl(settings.whatsapp.number, buildContactMessage(data))
+    window.open(url, '_blank', 'noopener,noreferrer')
+    setWhatsAppUrl(url)
   }
 
-  // Base classes for form controls; invalid fields get the danger border
-  const inputClassName = "field-input disabled:opacity-50 aria-[invalid=true]:border-danger"
-  const errorClassName = "absolute -bottom-6 left-0 text-xs text-danger"
+  const startOver = () => {
+    reset()
+    setWhatsAppUrl(null)
+  }
+
+  const errorClassName = 'mt-2 text-xs text-danger'
 
   return (
     <div className="card p-6 sm:p-8 lg:p-12">
-      <h3 className="mb-10 font-display text-3xl text-ink md:text-4xl">Envíenos su mensaje</h3>
+      <h3 className="mb-3 font-display text-3xl text-ink md:text-4xl">Escríbanos por WhatsApp</h3>
+      <p className="mb-10 text-sm text-ink-soft md:text-base">
+        Complete estos datos y continúe la conversación con un asesor por WhatsApp.
+      </p>
 
-      {isSuccess ? (
-        <div className="flex animate-fade-rise flex-col items-center justify-center py-12 text-center">
+      {whatsAppUrl ? (
+        <div className="flex animate-fade-rise flex-col items-center py-10 text-center" role="status">
           <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-accent-soft">
-            <CheckCircle2 size={24} strokeWidth={1.5} className="text-accent" />
+            <MessageCircle size={24} strokeWidth={1.5} className="text-accent" />
           </div>
-          <h4 className="mb-2 font-display text-2xl text-ink md:text-3xl">¡Mensaje Enviado!</h4>
-          <p className="text-sm text-ink-soft md:text-base">Gracias por contactarnos. Un especialista se comunicará a la brevedad.</p>
+          <h4 className="mb-2 font-display text-2xl text-ink md:text-3xl">¡Listo! Continúe en WhatsApp</h4>
+          <p className="mb-8 max-w-md text-sm text-ink-soft md:text-base">
+            Abrimos WhatsApp con su consulta ya escrita. Si no se abrió, use el botón.
+          </p>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <a href={whatsAppUrl} target="_blank" rel="noopener noreferrer" className="btn-accent">
+              <MessageCircle size={16} strokeWidth={1.5} />
+              Abrir WhatsApp
+            </a>
+            <button type="button" onClick={startOver} className="btn-secondary">
+              Escribir otra consulta
+            </button>
+          </div>
         </div>
       ) : (
-        <form onSubmit={handleSubmit(onSubmit)} className="animate-fade-in space-y-8">
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="animate-fade-in space-y-8">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-            {/* Full Name */}
-            <div className="relative">
-              <label htmlFor="contact-fullName" className="field-label">Nombre Completo *</label>
+            <div>
+              <label htmlFor="contact-name" className="field-label">Nombre *</label>
               <input
-                id="contact-fullName"
+                id="contact-name"
                 type="text"
-                {...register("fullName")}
-                aria-invalid={!!errors.fullName}
-                className={inputClassName}
+                autoComplete="name"
+                {...register('name')}
+                aria-invalid={!!errors.name}
+                aria-describedby={errors.name ? 'contact-name-error' : undefined}
+                className="field-input aria-[invalid=true]:border-danger"
                 placeholder="Ej. Juan Pérez"
-                disabled={isSubmitting}
               />
-              {errors.fullName && <p className={errorClassName}>{errors.fullName.message}</p>}
+              {errors.name && <p id="contact-name-error" className={errorClassName}>{errors.name.message}</p>}
             </div>
 
-            {/* Email */}
-            <div className="relative">
-              <label htmlFor="contact-email" className="field-label">Email *</label>
-              <input
-                id="contact-email"
-                type="email"
-                {...register("email")}
-                aria-invalid={!!errors.email}
-                className={inputClassName}
-                placeholder="ejemplo@correo.com"
-                disabled={isSubmitting}
+            <div>
+              <label htmlFor="contact-interest" className="field-label">¿Qué está buscando? *</label>
+              <Controller
+                control={control}
+                name="interest"
+                render={({ field }) => (
+                  <Select id="contact-interest" value={field.value} onChange={field.onChange} options={INTEREST_OPTIONS} />
+                )}
               />
-              {errors.email && <p className={errorClassName}>{errors.email.message}</p>}
-            </div>
-
-            {/* Phone */}
-            <div className="relative">
-              <label htmlFor="contact-phone" className="field-label">Teléfono *</label>
-              <input
-                id="contact-phone"
-                type="tel"
-                {...register("phone")}
-                aria-invalid={!!errors.phone}
-                className={inputClassName}
-                placeholder="+54 9 11 0000-0000"
-                disabled={isSubmitting}
-              />
-              {errors.phone && <p className={errorClassName}>{errors.phone.message}</p>}
-            </div>
-
-            {/* Subject */}
-            <div className="relative">
-              <label htmlFor="contact-subject" className="field-label">Asunto *</label>
-              <div className="relative">
-                <select
-                  id="contact-subject"
-                  {...register("subject")}
-                  aria-invalid={!!errors.subject}
-                  className={`${inputClassName} cursor-pointer appearance-none pr-10`}
-                  disabled={isSubmitting}
-                >
-                  <option value="" disabled>Seleccione un asunto</option>
-                  <option value="Comprar Propiedad">Comprar Propiedad</option>
-                  <option value="Vender Propiedad">Vender Propiedad</option>
-                  <option value="Alquilar Propiedad">Alquilar Propiedad</option>
-                  <option value="Tasación">Tasación</option>
-                  <option value="Consultas Generales">Consultas Generales</option>
-                </select>
-                {/* Custom select arrow icon */}
-                <ChevronDown
-                  size={16}
-                  strokeWidth={1.5}
-                  className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-ink-faint"
-                />
-              </div>
-              {errors.subject && <p className={errorClassName}>{errors.subject.message}</p>}
+              {errors.interest && <p className={errorClassName}>{errors.interest.message}</p>}
             </div>
           </div>
 
-          {/* Message */}
-          <div className="relative">
-            <label htmlFor="contact-message" className="field-label">Mensaje *</label>
+          <div>
+            <label htmlFor="contact-message" className="field-label">Mensaje (opcional)</label>
             <textarea
               id="contact-message"
-              {...register("message")}
+              {...register('message')}
+              maxLength={MESSAGE_MAX_LENGTH}
               aria-invalid={!!errors.message}
-              className={`${inputClassName} min-h-[140px] resize-y`}
-              placeholder="¿En qué podemos ayudarle?"
-              disabled={isSubmitting}
-            ></textarea>
+              className="field-input min-h-[120px] resize-y aria-[invalid=true]:border-danger"
+              placeholder="Cuéntenos qué propiedad le interesa, zona, presupuesto…"
+            />
             {errors.message && <p className={errorClassName}>{errors.message.message}</p>}
           </div>
 
-          {/* Submit Button */}
           <div className="flex justify-end border-t border-line pt-8">
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="btn-primary group w-full sm:w-auto"
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader2 size={16} strokeWidth={1.5} className="animate-spin" />
-                  Enviando...
-                </>
-              ) : (
-                <>
-                  Enviar Mensaje
-                  <Send
-                    size={15}
-                    strokeWidth={1.5}
-                    className="transition-transform duration-500 ease-out-expo group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                  />
-                </>
-              )}
+            <button type="submit" className="btn-accent w-full sm:w-auto">
+              <MessageCircle size={16} strokeWidth={1.5} />
+              Enviar por WhatsApp
             </button>
           </div>
         </form>
