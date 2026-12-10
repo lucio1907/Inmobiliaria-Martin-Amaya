@@ -9,11 +9,13 @@ import { twMerge } from 'tailwind-merge'
 import Image from 'next/image'
 import { EASE_OUT_EXPO } from '@/components/ScrollReveal'
 import TextReveal from '@/components/motion/TextReveal'
-import ImageReveal from '@/components/motion/ImageReveal'
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
+
+// Replace with the high-resolution photo (landscape, >= 2400px wide) when available.
+const HERO_IMAGE = '/images/hero-home.png'
 
 const PROPERTY_TYPES = [
   { id: 'all', label: 'Todo', icon: LayoutGrid },
@@ -46,13 +48,36 @@ export default function SearchHero() {
   }
 
   return (
-    <section id="home" className="relative w-full bg-navy text-on-navy">
-      <div className="container-custom grid grid-cols-1 items-center gap-16 py-16 md:py-24 lg:grid-cols-12 lg:gap-16 lg:pt-24 lg:pb-32">
+    <section
+      id="home"
+      className="relative flex min-h-[max(640px,calc(100svh-5rem))] w-full overflow-hidden bg-navy text-on-navy"
+    >
+      {/* Full-bleed background photo with a slow settle-in zoom */}
+      <motion.div
+        aria-hidden
+        initial={{ scale: 1.08 }}
+        animate={{ scale: 1 }}
+        transition={{ duration: 2.4, ease: EASE_OUT_EXPO }}
+        className="absolute inset-0"
+      >
+        <Image
+          src={HERO_IMAGE}
+          alt="Propiedad de lujo moderna"
+          fill
+          sizes="100vw"
+          className="object-cover"
+          priority
+        />
+      </motion.div>
 
-        {/* Left column: copy and search */}
-        <div className="flex flex-col gap-10 lg:col-span-7">
-          <div>
-            <h1 className="heading-display mb-6 text-5xl text-on-navy md:text-7xl lg:text-[5.5rem]">
+      {/* Navy veil so the copy stays legible over any photo */}
+      <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy via-navy/55 to-navy/20" />
+      <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-navy/70 to-transparent" />
+
+      <div className="container-custom relative z-10 flex w-full flex-col justify-end pt-24 pb-10 md:pb-14">
+        <div className="flex items-end justify-between gap-10">
+          <div className="max-w-3xl">
+            <h1 className="heading-display mb-6 text-5xl text-on-navy md:text-7xl lg:text-[6rem]">
               <TextReveal text="El hogar que" immediate delay={0.1} className="block" />
               <TextReveal text="imaginas, hoy." immediate delay={0.25} className="block text-gold" />
             </h1>
@@ -62,91 +87,22 @@ export default function SearchHero() {
             >
               Descubre nuestra selección exclusiva de propiedades diseñadas para elevar tu estilo de vida.
             </motion.p>
+
+            <motion.div {...riseIn(0.6)} className="mt-8 flex items-center gap-10">
+              <div>
+                <p className="font-display text-4xl text-gold lg:text-5xl">+500</p>
+                <p className="mt-1 text-xs text-on-navy-soft">Propiedades</p>
+              </div>
+              <div className="h-10 w-px bg-navy-line" />
+              <div>
+                <p className="font-display text-4xl text-gold lg:text-5xl">+10k</p>
+                <p className="mt-1 text-xs text-on-navy-soft">Clientes Felices</p>
+              </div>
+            </motion.div>
           </div>
 
-          <motion.div {...riseIn(0.55)} className="flex w-full max-w-2xl flex-col gap-2 rounded-xl bg-surface p-2 text-ink">
-            <div className="flex flex-wrap items-center gap-1">
-              {PROPERTY_TYPES.map((type) => {
-                const Icon = type.icon
-                return (
-                  <button
-                    key={type.id}
-                    type="button"
-                    aria-pressed={activeType === type.id}
-                    onClick={() => setActiveType(type.id)}
-                    className={cn(
-                      "flex min-w-[70px] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-3 py-2.5 text-sm transition-colors duration-300",
-                      activeType === type.id
-                        ? "bg-ink text-canvas"
-                        : "text-ink-soft hover:bg-muted hover:text-ink"
-                    )}
-                  >
-                    <Icon size={15} strokeWidth={1.5} />
-                    <span>{type.label}</span>
-                  </button>
-                )
-              })}
-            </div>
-
-            <div className="flex flex-col items-stretch gap-2 border-t border-line pt-2 sm:flex-row sm:items-center">
-              <div className="flex flex-grow items-center rounded-full px-4 transition-colors duration-300 focus-within:bg-muted">
-                <Search className="mr-3 shrink-0 text-ink-faint" size={16} strokeWidth={1.5} />
-                <input
-                  type="text"
-                  aria-label="¿Qué ubicación buscas?"
-                  placeholder="¿Qué ubicación buscas?"
-                  value={location}
-                  onChange={(e) => setLocation(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                  className="w-full border-none bg-transparent py-3 text-sm text-ink placeholder:text-ink-faint focus:outline-none md:text-base"
-                />
-              </div>
-              <button
-                type="button"
-                onClick={handleSearch}
-                className="btn-gold w-full shrink-0 sm:w-auto"
-              >
-                Buscar
-              </button>
-            </div>
-          </motion.div>
-
-          <motion.div
-            {...riseIn(0.7)}
-            className="flex items-center gap-10 border-t border-navy-line pt-8"
-          >
-            <div>
-              <p className="font-display text-4xl text-gold lg:text-5xl">+500</p>
-              <p className="mt-1 text-xs text-on-navy-soft">Propiedades</p>
-            </div>
-            <div className="h-10 w-px bg-navy-line" />
-            <div>
-              <p className="font-display text-4xl text-gold lg:text-5xl">+10k</p>
-              <p className="mt-1 text-xs text-on-navy-soft">Clientes Felices</p>
-            </div>
-          </motion.div>
-        </div>
-
-        {/* Right column: image */}
-        <div className="group relative mx-auto hidden w-full max-w-[420px] lg:col-span-5 lg:block xl:max-w-[480px]">
-          <ImageReveal immediate delay={0.2} className="relative aspect-[4/5] rounded-xl bg-navy-soft">
-            <div className="relative h-full w-full">
-              <Image
-                src="/images/hero-home.png"
-                alt="Propiedad de lujo moderna"
-                fill
-                sizes="(min-width: 1280px) 480px, 420px"
-                className="object-cover transition-transform duration-700 ease-out-expo group-hover:scale-[1.03]"
-                priority
-              />
-            </div>
-          </ImageReveal>
-
-          {/* Decorative floating card */}
-          <motion.div
-            {...riseIn(1.1)}
-            className="card absolute text-ink -bottom-6 -left-6 p-5 xl:-bottom-8 xl:-left-8"
-          >
+          {/* Service card, over the photo on large screens */}
+          <motion.div {...riseIn(1)} className="card hidden shrink-0 p-5 text-ink lg:block">
             <div className="flex items-center gap-4">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent-soft">
                 <Home className="text-accent" size={18} strokeWidth={1.5} />
@@ -163,6 +119,58 @@ export default function SearchHero() {
           </motion.div>
         </div>
 
+        {/* Search bar docked at the base of the hero */}
+        <motion.div
+          {...riseIn(0.75)}
+          className="mt-10 flex w-full flex-col gap-2 rounded-xl bg-surface p-2 text-ink lg:flex-row lg:items-center"
+        >
+          <div className="flex flex-wrap items-center gap-1 lg:flex-nowrap">
+            {PROPERTY_TYPES.map((type) => {
+              const Icon = type.icon
+              return (
+                <button
+                  key={type.id}
+                  type="button"
+                  aria-pressed={activeType === type.id}
+                  onClick={() => setActiveType(type.id)}
+                  className={cn(
+                    "flex min-w-[70px] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-3 py-2.5 text-sm transition-colors duration-300 lg:flex-none lg:px-4",
+                    activeType === type.id
+                      ? "bg-ink text-canvas"
+                      : "text-ink-soft hover:bg-muted hover:text-ink"
+                  )}
+                >
+                  <Icon size={15} strokeWidth={1.5} />
+                  <span>{type.label}</span>
+                </button>
+              )
+            })}
+          </div>
+
+          <div aria-hidden className="hidden h-8 w-px bg-line lg:block" />
+
+          <div className="flex flex-grow flex-col items-stretch gap-2 border-t border-line pt-2 sm:flex-row sm:items-center lg:border-t-0 lg:pt-0">
+            <div className="flex flex-grow items-center rounded-full px-4 transition-colors duration-300 focus-within:bg-muted">
+              <Search className="mr-3 shrink-0 text-ink-faint" size={16} strokeWidth={1.5} />
+              <input
+                type="text"
+                aria-label="¿Qué ubicación buscas?"
+                placeholder="¿Qué ubicación buscas?"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+                className="w-full border-none bg-transparent py-3 text-sm text-ink placeholder:text-ink-faint focus:outline-none md:text-base"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={handleSearch}
+              className="btn-gold w-full shrink-0 sm:w-auto"
+            >
+              Buscar
+            </button>
+          </div>
+        </motion.div>
       </div>
     </section>
   )
