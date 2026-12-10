@@ -71,7 +71,7 @@ export default function Navbar() {
             onClick={(e) => onNavClick(e, '/', true)}
             className="relative z-[60]"
           >
-            <Logo />
+            <Logo animated />
           </Link>
 
           {/* Desktop Menu */}
