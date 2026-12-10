@@ -161,11 +161,9 @@ input[type="number"] {
   }
 
   /* Buttons */
-  .btn,
   .btn-primary,
   .btn-accent,
   .btn-secondary,
-  .btn-ghost,
   .btn-danger,
   .btn-gold {
     @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-medium transition-all duration-300 ease-out-expo active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
@@ -178,9 +176,6 @@ input[type="number"] {
   }
   .btn-secondary {
     @apply border border-line-strong bg-transparent text-ink hover:border-ink;
-  }
-  .btn-ghost {
-    @apply px-3 text-ink-soft hover:bg-muted hover:text-ink;
   }
   .btn-danger {
     @apply bg-danger text-canvas hover:opacity-90;

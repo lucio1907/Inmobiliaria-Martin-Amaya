@@ -38,12 +38,6 @@ export default async function PropertyPage({ params }: { params: { slug: string 
   
   if (!property) return notFound()
 
-  const formattedPrice = new Intl.NumberFormat('es-AR', {
-    style: 'currency',
-    currency: property.currency,
-    maximumFractionDigits: 0,
-  }).format(property.price);
-
   // WhatsApp Message
   const waNumber = settings.whatsapp.number || "5491112345678"
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
