@@ -1,16 +1,21 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Search, Home, Building2, Map, LayoutGrid, Star } from 'lucide-react'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { clsx, type ClassValue } from 'clsx'
 import { twMerge } from 'tailwind-merge'
 import Image from 'next/image'
+import { EASE_OUT_EXPO } from '@/components/ScrollReveal'
+import TextReveal from '@/components/motion/TextReveal'
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
+
+// Full-bleed hero photo: 16:9, 2560x1440 WebP. Keep the subject centered; text and search cover the bottom-left.
+const HERO_IMAGE = '/images/hero-home.webp'
 
 const PROPERTY_TYPES = [
   { id: 'all', label: 'Todo', icon: LayoutGrid },
@@ -19,171 +24,179 @@ const PROPERTY_TYPES = [
   { id: 'Lote', label: 'Lotes', icon: Map },
 ]
 
+/** Shared fade-rise entrance for hero elements, staggered by delay. */
+function riseIn(delay: number) {
+  return {
+    initial: { opacity: 0, y: 14 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.9, delay, ease: EASE_OUT_EXPO },
+  }
+}
+
 export default function SearchHero() {
   const [activeType, setActiveType] = useState('all')
   const [location, setLocation] = useState('')
   const router = useRouter()
 
+  // Scroll-linked depth: each layer moves at its own speed while the hero leaves the viewport
+  const sectionRef = useRef<HTMLElement>(null)
+  const prefersReducedMotion = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end start'] })
+  const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '30%'])
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1, 1.12])
+  const veilOpacity = useTransform(scrollYProgress, [0, 1], [0, 0.6])
+  const contentY = useTransform(scrollYProgress, [0, 1], ['0%', '-35%'])
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.6], [1, 0])
+  const cardY = useTransform(scrollYProgress, [0, 1], [0, -160])
+  const searchY = useTransform(scrollYProgress, [0, 1], [0, -60])
+  const searchOpacity = useTransform(scrollYProgress, [0.2, 0.8], [1, 0])
+  const depth = <T,>(style: T) => (prefersReducedMotion ? undefined : style)
+
   const handleSearch = () => {
     const params = new URLSearchParams()
     if (activeType !== 'all') params.append('type', activeType)
     if (location.trim()) params.append('q', location.trim())
-    
+
     const queryString = params.toString()
     router.push(`/propiedades${queryString ? `?${queryString}` : ''}`)
   }
 
   return (
-    <section id="home" className="relative pb-12 lg:pt-32 lg:pb-12 overflow-hidden flex min-h-[90vh] md:min-h-0 items-center w-full">
-      {/* Mesh gradients for the Hero area */}
-      <div className="absolute top-0 right-0 w-[400px] md:w-[800px] h-[400px] md:h-[800px] bg-accent/10 rounded-full blur-[100px] md:blur-[160px] -translate-y-1/2 translate-x-1/4 pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-[300px] md:w-[600px] h-[300px] md:h-[600px] bg-slate-800/20 rounded-full blur-[80px] md:blur-[120px] translate-y-1/2 -translate-x-1/4 pointer-events-none" />
+    <section
+      ref={sectionRef}
+      id="home"
+      className="relative flex min-h-[max(640px,calc(100svh-5rem))] w-full overflow-hidden bg-navy text-on-navy"
+    >
+      {/* Full-bleed background photo: slowest layer, drifts down and closes in on scroll */}
+      <motion.div aria-hidden style={depth({ y: bgY, scale: bgScale })} className="absolute inset-0 will-change-transform">
+        <motion.div
+          initial={{ scale: 1.08 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 2.4, ease: EASE_OUT_EXPO }}
+          className="absolute inset-0"
+        >
+          <Image
+            src={HERO_IMAGE}
+            alt="Propiedad de lujo moderna"
+            fill
+            sizes="100vw"
+            className="object-cover"
+            priority
+          />
+        </motion.div>
+      </motion.div>
 
-      <div className="container-custom relative z-10 w-full">
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+      {/* Navy veil so the copy stays legible over any photo */}
+      <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy via-navy/55 to-navy/20" />
+      <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-navy/70 to-transparent" />
+      {/* Deepens as the hero scrolls away */}
+      <motion.div aria-hidden style={depth({ opacity: veilOpacity })} className="absolute inset-0 bg-navy opacity-0" />
 
-          {/* Columna Izquierda: Texto y Buscador */}
-          <div className="max-w-3xl flex flex-col gap-6 lg:gap-8 mt-8 lg:mt-0">
-            <div>
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4 }}
-                className="inline-flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-full bg-accent/10 border border-accent/20 text-accent font-bold text-[10px] md:text-xs uppercase tracking-widest mb-6 lg:mb-8"
-              >
-                <Star size={12} className="fill-accent md:w-[14px] md:h-[14px]" />
-                Agencia Inmobiliaria Premium
-              </motion.div>
-              <motion.h1
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.1 }}
-                className="text-5xl md:text-6xl lg:text-7xl font-black tracking-tight text-white mb-4 lg:mb-6 leading-[1.05]"
-              >
-                El hogar que <br /> <span className="text-accent underline decoration-white/10 underline-offset-4 lg:underline-offset-8">imaginas, hoy.</span>
-              </motion.h1>
-              <motion.p
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.2 }}
-                className="text-base md:text-lg lg:text-xl text-slate-400 leading-relaxed font-medium max-w-xl"
-              >
-                Descubre nuestra selección exclusiva de propiedades diseñadas para elevar tu estilo de vida.
-              </motion.p>
-            </div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.25 }}
-              className="bg-slate-900/60 backdrop-blur-3xl p-3 border border-white/5 rounded-[2rem] lg:rounded-[2.5rem] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.5)] flex flex-col items-stretch gap-3 w-full"
+      <div className="container-custom relative z-10 flex w-full flex-col justify-end pt-24 pb-10 md:pb-14">
+        <motion.div
+          style={depth({ y: contentY, opacity: contentOpacity })}
+          className="flex items-end justify-between gap-10 will-change-transform"
+        >
+          <div className="max-w-3xl">
+            <h1 className="heading-display mb-6 text-5xl text-on-navy md:text-7xl lg:text-[6rem]">
+              <TextReveal text="El hogar que" immediate delay={0.1} className="block" />
+              <TextReveal text="imaginas, hoy." immediate delay={0.25} className="block text-gold" />
+            </h1>
+            <motion.p
+              {...riseIn(0.45)}
+              className="max-w-xl text-base leading-relaxed text-on-navy-soft md:text-lg"
             >
-              <div className="flex flex-wrap lg:flex-nowrap items-center gap-1 p-2 bg-slate-950/50 rounded-xl lg:rounded-2xl border border-white/5 w-full">
-                {PROPERTY_TYPES.map((type) => {
-                  const Icon = type.icon
-                  return (
-                    <button
-                      key={type.id}
-                      onClick={() => setActiveType(type.id)}
-                      className={cn(
-                        "flex flex-1 justify-center items-center gap-1 sm:gap-2 px-2 py-2.5 sm:px-4 sm:py-3 rounded-lg lg:rounded-xl text-[10px] sm:text-xs font-black uppercase tracking-wider md:tracking-widest transition-all whitespace-nowrap min-w-[70px]",
-                        activeType === type.id
-                          ? "bg-accent text-slate-950 shadow-2xl shadow-accent/20"
-                          : "text-slate-400 hover:text-white"
-                      )}
-                    >
-                      <Icon size={14} className="sm:w-4 sm:h-4" />
-                      <span>{type.label}</span>
-                    </button>
-                  )
-                })}
-              </div>
+              Descubre nuestra selección exclusiva de propiedades diseñadas para elevar tu estilo de vida.
+            </motion.p>
 
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-slate-950/30 rounded-xl lg:rounded-2xl p-2 border border-white/5">
-                <div className="flex-grow flex items-center px-4 py-2 sm:py-0">
-                  <Search className="text-accent/40 mr-3 shrink-0" size={18} />
-                  <input
-                    type="text"
-                    placeholder="¿Qué ubicación buscas?"
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                    className="w-full bg-transparent border-none focus:outline-none text-white font-bold placeholder:text-slate-600 text-sm md:text-base py-1"
-                  />
-                </div>
-                <button 
-                  onClick={handleSearch}
-                  className="bg-white text-slate-950 px-8 py-3.5 lg:py-4 rounded-lg lg:rounded-xl font-black text-xs uppercase tracking-[0.2em] transition-all hover:bg-accent hover:shadow-[0_0_30px_rgba(197,160,89,0.3)] active:scale-95 shrink-0 w-full sm:w-auto"
-                >
-                  Buscar
-                </button>
-              </div>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.4, delay: 0.35 }}
-              className="flex items-center justify-center lg:justify-start gap-6 lg:gap-8 pt-4 border-t border-white/5"
-            >
+            <motion.div {...riseIn(0.6)} className="mt-8 flex items-center gap-10">
               <div>
-                <p className="text-2xl lg:text-3xl font-black text-white">+500</p>
-                <p className="text-[10px] lg:text-xs text-slate-500 font-bold uppercase tracking-wider">Propiedades</p>
+                <p className="font-display text-4xl text-gold lg:text-5xl">+500</p>
+                <p className="mt-1 text-xs text-on-navy-soft">Propiedades</p>
               </div>
-              <div className="w-px h-8 lg:h-10 bg-white/10" />
+              <div className="h-10 w-px bg-navy-line" />
               <div>
-                <p className="text-2xl lg:text-3xl font-black text-white">+10k</p>
-                <p className="text-[10px] lg:text-xs text-slate-500 font-bold uppercase tracking-wider">Clientes Felices</p>
+                <p className="font-display text-4xl text-gold lg:text-5xl">+10k</p>
+                <p className="mt-1 text-xs text-on-navy-soft">Clientes Felices</p>
               </div>
             </motion.div>
           </div>
 
-          {/* Columna Derecha: Imagen */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.98, x: 10 }}
-            animate={{ opacity: 1, scale: 1, x: 0 }}
-            transition={{ delay: 0.2, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="relative hidden lg:block max-w-[420px] xl:max-w-[480px] w-full mx-auto"
-          >
-            <div className="absolute inset-0 bg-gradient-to-tr from-accent/20 to-transparent rounded-[2.5rem] blur-2xl transform -rotate-6 scale-105" />
-            <div className="relative aspect-[4/5] rounded-[2.5rem] xl:rounded-[3rem] overflow-hidden border border-white/10 shadow-2xl">
-              <Image
-                src="/images/hero-home.png"
-                alt="Propiedad de lujo moderna"
-                fill
-                className="object-cover transition-transform duration-500 hover:scale-105"
-                priority
-              />
-              {/* Overlay gradiente suave para que no quede tan plana la imagen */}
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent" />
-            </div>
-
-            {/* Elemento flotante decorativo */}
-            <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.5 }}
-              className="absolute -bottom-6 -left-6 xl:-bottom-8 xl:-left-8 bg-slate-900/80 backdrop-blur-xl border border-white/10 p-5 xl:p-6 rounded-3xl shadow-2xl"
-            >
+          {/* Service card, over the photo on large screens: fastest layer */}
+          <motion.div style={depth({ y: cardY })} className="hidden shrink-0 lg:block">
+            <motion.div {...riseIn(1)} className="card p-5 text-ink">
               <div className="flex items-center gap-4">
-                <div className="w-10 h-10 xl:w-12 xl:h-12 rounded-full bg-accent/20 flex items-center justify-center">
-                  <Home className="text-accent" size={20} />
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent-soft">
+                  <Home className="text-accent" size={18} strokeWidth={1.5} />
                 </div>
                 <div>
-                  <p className="text-xs xl:text-sm font-bold text-white">Excelente Servicio</p>
-                  <div className="flex gap-1 text-accent mt-1">
+                  <p className="text-sm font-medium text-ink">Excelente Servicio</p>
+                  <div className="mt-1 flex gap-0.5 text-accent">
                     {[...Array(5)].map((_, i) => (
-                      <Star key={i} size={12} className="fill-accent" />
+                      <Star key={i} size={11} strokeWidth={1.5} className="fill-accent" />
                     ))}
                   </div>
                 </div>
               </div>
             </motion.div>
           </motion.div>
+        </motion.div>
 
-        </div>
+        {/* Search bar docked at the base of the hero */}
+        <motion.div style={depth({ y: searchY, opacity: searchOpacity })} className="mt-10 will-change-transform">
+          <motion.div
+            {...riseIn(0.75)}
+            className="flex w-full flex-col gap-2 rounded-xl bg-surface p-2 text-ink lg:flex-row lg:items-center"
+          >
+            <div className="flex flex-wrap items-center gap-1 lg:flex-nowrap">
+              {PROPERTY_TYPES.map((type) => {
+                const Icon = type.icon
+                return (
+                  <button
+                    key={type.id}
+                    type="button"
+                    aria-pressed={activeType === type.id}
+                    onClick={() => setActiveType(type.id)}
+                    className={cn(
+                      "flex min-w-[70px] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-3 py-2.5 text-sm transition-colors duration-300 lg:flex-none lg:px-4",
+                      activeType === type.id
+                        ? "bg-ink text-canvas"
+                        : "text-ink-soft hover:bg-muted hover:text-ink"
+                    )}
+                  >
+                    <Icon size={15} strokeWidth={1.5} />
+                    <span>{type.label}</span>
+                  </button>
+                )
+              })}
+            </div>
+
+            <div aria-hidden className="hidden h-8 w-px bg-line lg:block" />
+
+            <div className="flex flex-grow flex-col items-stretch gap-2 border-t border-line pt-2 sm:flex-row sm:items-center lg:border-t-0 lg:pt-0">
+              <div className="flex flex-grow items-center rounded-full px-4 ring-accent transition-[background-color,box-shadow] duration-300 focus-within:bg-muted focus-within:ring-1">
+                <Search className="mr-3 shrink-0 text-ink-faint" size={16} strokeWidth={1.5} />
+                <input
+                  type="text"
+                  aria-label="¿Qué ubicación buscas?"
+                  placeholder="¿Qué ubicación buscas?"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+                  className="w-full border-none bg-transparent py-3 text-sm text-ink placeholder:text-ink-faint focus:outline-none md:text-base"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={handleSearch}
+                className="btn-gold w-full shrink-0 sm:w-auto"
+              >
+                Buscar
+              </button>
+            </div>
+          </motion.div>
+        </motion.div>
       </div>
     </section>
   )
 }
-

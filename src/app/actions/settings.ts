@@ -46,9 +46,8 @@ export async function getSettings(): Promise<SiteSettings> {
 export async function updateSettings(data: SiteSettings) {
   try {
     await adminDb.collection(COLLECTION_NAME).doc(DOC_ID).set(data, { merge: true })
-    revalidatePath('/')
-    revalidatePath('/propiedades')
-    revalidatePath('/admin/configuraciones')
+    // Settings are read in the root layout, so every page under it must be refreshed
+    revalidatePath('/', 'layout')
     return { success: true }
   } catch (error) {
     console.error('Error updating settings:', error)

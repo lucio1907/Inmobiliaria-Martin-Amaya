@@ -7,6 +7,7 @@ import { signOut } from 'firebase/auth'
 import { LayoutDashboard, PlusCircle, Settings, LogOut, Home, X } from 'lucide-react'
 import Logo from '@/components/Logo'
 import { motion } from 'framer-motion'
+import { EASE_OUT_EXPO } from '@/components/ScrollReveal'
 
 export default function Sidebar({ onClose }: { onClose?: () => void }) {
   const pathname = usePathname()
@@ -24,23 +25,20 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
   ]
 
   return (
-    <aside className="w-[280px] bg-slate-950/80 backdrop-blur-2xl text-white h-[100dvh] border-r border-white/10 flex flex-col relative z-20 shrink-0">
-      {/* Sidebar background effects */}
-      <div className="absolute top-0 right-0 w-64 h-64 bg-accent/10 rounded-full blur-[80px] -z-10 pointer-events-none translate-x-1/2 -translate-y-1/2" />
-
-      <div className="p-6 md:p-8 border-b border-white/5 flex items-center justify-between lg:justify-center">
+    <aside className="w-[280px] bg-surface text-ink h-[100dvh] border-r border-line flex flex-col relative z-20 shrink-0">
+      <div className="px-6 py-6 md:px-7 md:py-7 border-b border-line flex items-center justify-between">
         <div className="scale-90 origin-left">
           <Logo />
         </div>
         {onClose && (
-          <button onClick={onClose} className="lg:hidden p-2 text-slate-400 hover:text-white bg-white/5 rounded-xl transition-colors">
-            <X size={20} />
+          <button onClick={onClose} className="lg:hidden p-2 text-ink-soft hover:text-ink hover:bg-muted rounded-lg transition-colors">
+            <X size={18} strokeWidth={1.5} />
           </button>
         )}
       </div>
-      <div className="p-4 md:p-6 flex-grow flex flex-col gap-2 overflow-y-auto">
-        <h3 className="text-xs font-black uppercase tracking-widest pl-4 mb-2 text-slate-500 mt-2">Menú</h3>
-        {links.map((link, i) => {
+      <nav className="px-4 py-6 flex-grow flex flex-col gap-1 overflow-y-auto">
+        <h3 className="eyebrow px-3 mb-3">Menú</h3>
+        {links.map((link) => {
           const active = pathname === link.href || (link.href !== '/admin' && pathname?.startsWith(link.href))
           const Icon = link.icon
           return (
@@ -48,27 +46,29 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
               {active && (
                 <motion.div
                   layoutId="activeTab"
-                  className="absolute inset-0 bg-accent/10 border border-accent/20 rounded-2xl"
+                  className="absolute inset-0 bg-muted rounded-lg"
                   initial={false}
-                  transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                />
+                  transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
+                >
+                  <span className="absolute left-0 top-1/2 -translate-y-1/2 h-4 w-0.5 rounded-full bg-accent" />
+                </motion.div>
               )}
-              <div className={`relative flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all duration-300 ${active ? 'text-accent font-bold shadow-[0_0_20px_rgba(197,160,89,0.1)]' : 'text-slate-400 hover:text-white hover:bg-white/5 font-medium'
+              <div className={`relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors duration-300 ${active ? 'text-ink font-medium' : 'text-ink-soft hover:text-ink hover:bg-muted'
                 }`}>
-                <Icon size={22} className={active ? 'text-accent' : 'text-slate-500 group-hover:text-white transition-colors duration-300'} />
+                <Icon size={18} strokeWidth={1.5} className={active ? 'text-accent' : 'text-ink-faint group-hover:text-ink transition-colors duration-300'} />
                 {link.label}
               </div>
             </Link>
           )
         })}
-      </div>
-      <div className="p-4 md:p-6 border-t border-white/5 flex flex-col gap-2">
-        <Link href="/" onClick={onClose} className="flex items-center gap-4 px-4 py-3.5 text-slate-400 hover:text-white hover:bg-white/5 rounded-2xl font-medium transition-all duration-300 group">
-          <Home size={22} className="text-slate-500 group-hover:text-white transition-colors duration-300" />
+      </nav>
+      <div className="px-4 py-5 border-t border-line flex flex-col gap-1">
+        <Link href="/" onClick={onClose} className="flex items-center gap-3 px-3 py-2.5 text-sm text-ink-soft hover:text-ink hover:bg-muted rounded-lg transition-colors duration-300 group">
+          <Home size={18} strokeWidth={1.5} className="text-ink-faint group-hover:text-ink transition-colors duration-300" />
           Ir a la Web
         </Link>
-        <button onClick={handleLogout} className="flex items-center gap-4 px-4 py-3.5 w-full text-slate-400 hover:text-red-400 hover:bg-red-400/10 rounded-2xl font-medium transition-all duration-300 group">
-          <LogOut size={22} className="text-slate-500 group-hover:text-red-400 transition-colors duration-300" />
+        <button onClick={handleLogout} className="flex items-center gap-3 px-3 py-2.5 w-full text-sm text-ink-soft hover:text-danger hover:bg-danger-soft rounded-lg transition-colors duration-300 group">
+          <LogOut size={18} strokeWidth={1.5} className="text-ink-faint group-hover:text-danger transition-colors duration-300" />
           Cerrar Sesión
         </button>
       </div>

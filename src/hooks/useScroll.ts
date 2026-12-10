@@ -13,7 +13,7 @@ export function useScroll() {
       setTimeout(() => {
          const element = document.getElementById(window.location.hash.substring(1))
          if (element) {
-           const headerOffset = 96
+           const headerOffset = 80
            const elementPosition = element.getBoundingClientRect().top
            const offsetPosition = elementPosition + window.scrollY - headerOffset
            
@@ -48,7 +48,7 @@ export function useScroll() {
     if (pathname === destinationPath) {
       const element = document.getElementById(hashPart)
       if (element) {
-        const headerOffset = 96
+        const headerOffset = 80
         const elementPosition = element.getBoundingClientRect().top
         const offsetPosition = elementPosition + window.scrollY - headerOffset
         

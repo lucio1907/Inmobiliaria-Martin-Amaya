@@ -40,52 +40,50 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     return () => { document.body.style.overflow = 'unset' }
   }, [sidebarOpen])
 
-  // Cierra el sidebar al cambiar de ruta en móviles
-  useEffect(() => {
+  // Close the mobile sidebar when the route changes (state adjusted during render, no effect needed)
+  const [lastPathname, setLastPathname] = useState(pathname)
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname)
     setSidebarOpen(false)
-  }, [pathname])
+  }
 
   if (loading) return (
-    <div className="min-h-screen bg-slate-950 flex justify-center items-center w-full">
-      <div className="w-12 h-12 border-4 border-accent border-t-transparent rounded-full animate-spin" />
+    <div className="min-h-screen bg-canvas flex justify-center items-center w-full">
+      <div className="w-10 h-10 border-2 border-line border-t-accent rounded-full animate-spin" />
     </div>
   )
 
   if (pathname === '/admin/login') {
-    return <main className="w-full min-h-screen bg-slate-950">{children}</main>
+    return <main className="w-full min-h-screen bg-canvas">{children}</main>
   }
 
   return (
-    <div className="flex flex-col lg:flex-row min-h-screen bg-slate-950 text-white w-full overflow-hidden">
+    <div className="flex flex-col lg:flex-row min-h-screen bg-canvas text-ink w-full overflow-hidden">
       {/* Mobile Sidebar Overlay */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-40 lg:hidden"
+          className="fixed inset-0 bg-ink/40 z-40 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       {/* Sidebar - responsive positioned */}
-      <div className={`fixed inset-y-0 left-0 z-50 transform transition-transform duration-300 ease-in-out ${sidebarOpen ? 'translate-x-0' : 'lg:translate-x-0 -translate-x-full'}`}>
+      <div className={`fixed inset-y-0 left-0 z-50 transform transition-transform duration-500 ease-out-expo ${sidebarOpen ? 'translate-x-0' : 'lg:translate-x-0 -translate-x-full'}`}>
         <Sidebar onClose={() => setSidebarOpen(false)} />
       </div>
 
       <div className="flex-1 min-h-screen w-full relative flex flex-col lg:pl-[280px]">
         {/* Mobile Header */}
-        <div className="lg:hidden flex items-center justify-between p-4 border-b border-white/5 bg-slate-950/80 backdrop-blur-xl sticky top-0 z-30">
+        <div className="lg:hidden flex items-center justify-between px-4 py-3 border-b border-line bg-canvas sticky top-0 z-30">
           <div className="scale-75 origin-left">
             <Logo />
           </div>
-          <button onClick={() => setSidebarOpen(true)} className="p-2 text-slate-300 hover:text-white bg-white/5 rounded-xl">
-            <Menu size={24} />
+          <button onClick={() => setSidebarOpen(true)} className="p-2 text-ink-soft hover:text-ink hover:bg-muted rounded-lg transition-colors">
+            <Menu size={22} strokeWidth={1.5} />
           </button>
         </div>
 
-        {/* Subtle background flair */}
-        <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-accent/5 rounded-full blur-[120px] -z-10 pointer-events-none translate-x-1/3 -translate-y-1/3" />
-        <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-blue-500/5 rounded-full blur-[120px] -z-10 pointer-events-none -translate-x-1/3 translate-y-1/3" />
-
-        <div className="p-4 sm:p-6 lg:p-8 pb-32 min-h-full">
+        <div className="p-4 sm:p-6 lg:p-10 pb-32 min-h-full">
           {children}
         </div>
       </div>
