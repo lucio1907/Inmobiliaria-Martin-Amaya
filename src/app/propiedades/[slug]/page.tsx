@@ -115,7 +115,7 @@ Hola! Me interesa obtener más información sobre esta propiedad. ¿Podrían bri
   );
 
   return (
-    <div className="pb-20">
+    <div className="pb-28 lg:pb-20">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -289,6 +289,26 @@ Hola! Me interesa obtener más información sobre esta propiedad. ¿Podrían bri
           </aside>
         </div>
       </section>
+
+      {/* Mobile/tablet: the sidebar sits below the content, so keep the contact action pinned to the bottom */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-canvas/95 backdrop-blur-md lg:hidden">
+        <div className="container-custom flex items-center justify-between gap-4 py-3">
+          <div className="min-w-0">
+            <span className="block text-xs text-ink-faint">{property.currency}</span>
+            <span className="block truncate font-display text-2xl leading-none tabular-nums text-ink">
+              {new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 }).format(property.price)}
+            </span>
+          </div>
+          <a
+            href={`https://wa.me/${waNumber}?text=${whatsappMessage}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-accent shrink-0"
+          >
+            Hablar por WhatsApp
+          </a>
+        </div>
+      </div>
     </div>
   );
 }
