@@ -14,8 +14,8 @@ function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-// Replace with the high-resolution photo (landscape, >= 2400px wide) when available.
-const HERO_IMAGE = '/images/hero-home.png'
+// Full-bleed hero photo: 16:9, 2560x1440 WebP. Keep the subject centered; text and search cover the bottom-left.
+const HERO_IMAGE = '/images/hero-home.webp'
 
 const PROPERTY_TYPES = [
   { id: 'all', label: 'Todo', icon: LayoutGrid },
