@@ -58,8 +58,10 @@
 
 /* Fonts are loaded with next/font in app/layout.tsx and exposed as CSS variables. */
 @theme inline {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  --font-sans: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-cormorant), ui-serif, Georgia, serif;
+  /* Cormorant defaults to old-style figures; prices and stats need lining numerals */
+  --font-display--font-feature-settings: "lnum" 1;
   /* Condensed face used only by the brand wordmark */
   --font-wordmark: var(--font-bebas-neue), "Arial Narrow", sans-serif;
 }
@@ -139,7 +141,7 @@ input[type="number"] {
 
   /* Large editorial serif heading */
   .heading-display {
-    @apply font-display font-normal leading-[1.05] tracking-[-0.01em] text-ink;
+    @apply font-display font-medium leading-[1.05] tracking-[-0.01em] text-ink;
   }
 
   /* Thin rule */

@@ -1,20 +1,23 @@
 import type { Metadata } from "next";
-import { Inter, Instrument_Serif, Bebas_Neue } from "next/font/google";
+import { Jost, Cormorant_Garamond, Bebas_Neue } from "next/font/google";
 import "./globals.css";
 import NavigationWrapper from "@/components/NavigationWrapper";
 import { SettingsProvider } from "@/components/SettingsProvider";
 import { getSettings } from "@/app/actions/settings";
 
-const inter = Inter({
+// Typefaces taken from the brand banner: a classical serif like "JUAN MARTÍN AMAYA"
+// for headings and a geometric sans like "INMOBILIARIA" for body text.
+const jost = Jost({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-jost",
   display: "swap",
 });
 
-const instrumentSerif = Instrument_Serif({
+// Only the sturdier weights: Cormorant's light weights look fragile on screens.
+const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: "400",
-  variable: "--font-instrument-serif",
+  weight: ["500", "600"],
+  variable: "--font-cormorant",
   display: "swap",
 });
 
@@ -39,7 +42,7 @@ export default async function RootLayout({
   const settings = await getSettings();
 
   return (
-    <html lang="es" className={`${inter.variable} ${instrumentSerif.variable} ${bebasNeue.variable} overflow-x-clip`}>
+    <html lang="es" className={`${jost.variable} ${cormorant.variable} ${bebasNeue.variable} overflow-x-clip`}>
       <body className="relative w-full overflow-x-clip bg-canvas font-sans text-ink antialiased">
         <div className="relative flex min-h-screen w-full flex-col overflow-x-clip">
           <SettingsProvider settings={settings}>
