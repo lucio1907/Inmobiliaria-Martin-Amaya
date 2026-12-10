@@ -217,6 +217,27 @@ describe('PropertyForm', () => {
       expect(updatedCall()[1].slug).toBe(slugify(handWritten))
     })
 
+    it('keeps an existing slug untouched when editing without changing it, so published URLs keep working', async () => {
+      const legacySlug = 'Casa_Centro--Histórico'
+      const property = buildProperty({ slug: legacySlug })
+      const form = setup({ initialData: property, isEditing: true })
+
+      await form.submit()
+
+      expect(updatedCall()[1].slug).toBe(legacySlug)
+    })
+
+    it('falls back to the title when the typed slug has no URL-safe characters', async () => {
+      const property = buildProperty()
+      const form = setup({ initialData: property, isEditing: true })
+
+      await form.user.clear(form.slug())
+      await form.user.type(form.slug(), '!!!')
+      await form.submit()
+
+      expect(updatedCall()[1].slug).toBe(slugify(property.title))
+    })
+
     it('derives the slug from the title when it is left empty while editing', async () => {
       const property = buildProperty()
       const form = setup({ initialData: property, isEditing: true })

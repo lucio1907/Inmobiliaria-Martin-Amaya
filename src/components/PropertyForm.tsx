@@ -170,8 +170,11 @@ export default function PropertyForm({ initialData, isEditing = false }: { initi
     e.preventDefault()
     setLoading(true)
     
-    // Always store a URL-safe slug, derived from the title when left empty
-    const finalData = { ...formData, slug: slugify(formData.slug || formData.title) }
+    // An unchanged slug on an existing property is kept as-is so its published URL keeps working.
+    // Otherwise store a URL-safe slug, falling back to the title when nothing usable was typed.
+    const slugUnchanged = isEditing && formData.slug === initialData?.slug
+    const slug = slugUnchanged ? formData.slug : slugify(formData.slug) || slugify(formData.title)
+    const finalData = { ...formData, slug }
 
     try {
       if (isEditing && initialData?.id) {
