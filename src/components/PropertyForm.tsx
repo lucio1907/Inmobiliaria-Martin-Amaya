@@ -36,6 +36,11 @@ const CURRENCY_OPTIONS: SelectOption<Property['currency']>[] = [
 
 const UNSPECIFIED = { value: '', label: 'Sin especificar' } as const
 
+/** Visual marker for required fields. Screen readers get the input's `required` attribute instead. */
+function RequiredMark() {
+  return <span aria-hidden="true" className="ml-0.5 text-accent">*</span>
+}
+
 /** Numeric input where an empty field means "not set" (undefined). */
 function NumberField({
   label,
@@ -53,7 +58,10 @@ function NumberField({
   const id = useId()
   return (
     <div>
-      <label htmlFor={id} className="field-label">{label}</label>
+      <label htmlFor={id} className="field-label">
+        {label}
+        {required && <RequiredMark />}
+      </label>
       <input
         id={id}
         type="number"
@@ -205,11 +213,14 @@ export default function PropertyForm({ initialData, isEditing = false }: { initi
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
+      <p className="text-sm text-ink-faint">
+        Los campos marcados con <span className="text-accent">*</span> son obligatorios.
+      </p>
       <div className="card p-6 md:p-8 lg:p-10">
         <h2 className="font-display text-2xl md:text-3xl text-ink mb-8 border-b border-line pb-4">Información General</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <div className="md:col-span-2">
-            <label className="field-label">Título de la Propiedad</label>
+            <label className="field-label">Título de la Propiedad<RequiredMark /></label>
             <input 
               type="text" 
               required
@@ -219,7 +230,7 @@ export default function PropertyForm({ initialData, isEditing = false }: { initi
             />
           </div>
           <div className="md:col-span-2">
-            <label className="field-label">Descripción</label>
+            <label className="field-label">Descripción<RequiredMark /></label>
             <textarea 
               rows={5}
               required
@@ -247,7 +258,7 @@ export default function PropertyForm({ initialData, isEditing = false }: { initi
             />
           </div>
           <div>
-            <label className="field-label">Precio</label>
+            <label className="field-label">Precio<RequiredMark /></label>
             <div className="flex gap-3">
               <Select
                 className="w-28 shrink-0"
@@ -288,7 +299,7 @@ export default function PropertyForm({ initialData, isEditing = false }: { initi
             <SubsectionTitle>Ubicación</SubsectionTitle>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label className="field-label">Ciudad / Barrio</label>
+            <label className="field-label">Ciudad / Barrio<RequiredMark /></label>
             <input 
               type="text" required
               className="field-input"
@@ -299,6 +310,7 @@ export default function PropertyForm({ initialData, isEditing = false }: { initi
           <div>
             <label className="field-label">
               {formData.type === 'Lote' ? 'Coordenadas' : 'Dirección'}
+              <RequiredMark />
             </label>
             <input 
               type="text" required
