@@ -6,22 +6,33 @@
  * text-accent...) instead of raw palette colors.
  */
 @theme {
-  /* Surfaces */
+  /* Surfaces (light) */
   --color-canvas: #fafaf7;
   --color-surface: #ffffff;
-  --color-muted: #f2f1ec;
-  --color-line: #e6e4dd;
-  --color-line-strong: #d4d1c7;
+  --color-muted: #f1f0ec;
+  --color-line: #e4e2dc;
+  --color-line-strong: #d2cfc6;
 
-  /* Text */
-  --color-ink: #111111;
-  --color-ink-soft: #57564f;
-  --color-ink-faint: #8c8a82;
+  /* Text on light surfaces — brand navy */
+  --color-ink: #021525;
+  --color-ink-soft: #4a5568;
+  --color-ink-faint: #6b7380;
 
-  /* Accent — deep olive */
-  --color-accent: #435a3a;
-  --color-accent-strong: #2f4229;
-  --color-accent-soft: #e8ece1;
+  /* Accent on light surfaces — deep brand gold (4.8:1 on canvas) */
+  --color-accent: #8a6a32;
+  --color-accent-strong: #6f5426;
+  --color-accent-soft: #f3ece0;
+
+  /* Brand navy bands (hero, CTA, footer) */
+  --color-navy: #021525;
+  --color-navy-soft: #0b2236;
+  --color-navy-line: #1c3247;
+  --color-on-navy: #f8faff;
+  --color-on-navy-soft: #a9b3c1;
+
+  /* Brand gold — only on navy (7.6:1); too light for text on canvas */
+  --color-gold: #c6a065;
+  --color-gold-strong: #d8b77e;
 
   /* Feedback */
   --color-danger: #b4412f;
@@ -152,7 +163,8 @@ input[type="number"] {
   .btn-accent,
   .btn-secondary,
   .btn-ghost,
-  .btn-danger {
+  .btn-danger,
+  .btn-gold {
     @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-medium transition-all duration-300 ease-out-expo active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
   }
   .btn-primary {
@@ -169,6 +181,10 @@ input[type="number"] {
   }
   .btn-danger {
     @apply bg-danger text-canvas hover:opacity-90;
+  }
+  /* Primary action on navy bands */
+  .btn-gold {
+    @apply bg-gold text-navy hover:bg-gold-strong;
   }
 
   /* Form fields */

@@ -41,7 +41,7 @@ export default function Footer() {
   ]
 
   return (
-    <footer className="mt-24 border-t border-line bg-canvas pt-20 pb-10 text-ink-soft md:mt-32">
+    <footer className="mt-24 bg-navy pt-20 pb-10 text-on-navy-soft md:mt-32">
       <div className="container-custom">
         <ScrollReveal className="mb-16 grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
 
@@ -52,7 +52,7 @@ export default function Footer() {
               onClick={(e) => handleScrollToSection(e, '/')}
               className="inline-block"
             >
-              <Logo />
+              <Logo tone="dark" />
             </Link>
             <p className="max-w-sm text-sm leading-relaxed">
               {settings?.about.summary || "Tu Inmobiliaria de Confianza M.P. N° 4022. Ofrecemos un servicio premium y personalizado para encontrar la propiedad de tus sueños."}
@@ -65,7 +65,7 @@ export default function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-line text-ink-soft transition-all duration-300 hover:-translate-y-0.5 hover:border-ink hover:text-ink"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-navy-line text-on-navy-soft transition-all duration-300 hover:-translate-y-0.5 hover:border-gold hover:text-gold"
                 >
                   <Icon size={16} strokeWidth={1.5} />
                 </a>
@@ -75,14 +75,14 @@ export default function Footer() {
 
           {/* Quick Links Column */}
           <div className="lg:col-span-2">
-            <h4 className="eyebrow mb-6">Navegación</h4>
+            <h4 className="eyebrow mb-6 text-gold">Navegación</h4>
             <ul className="space-y-3">
               {navigationLinks.map((link) => (
                 <li key={link.name}>
                   <Link
                     href={link.path}
                     onClick={link.path.startsWith('/#') ? (e) => handleScrollToSection(e, link.path.substring(1)) : undefined}
-                    className="link-underline text-sm transition-colors hover:text-ink"
+                    className="link-underline text-sm transition-colors hover:text-on-navy"
                   >
                     {link.name}
                   </Link>
@@ -93,13 +93,13 @@ export default function Footer() {
 
           {/* Properties Column */}
           <div className="lg:col-span-2">
-            <h4 className="eyebrow mb-6">Destacados</h4>
+            <h4 className="eyebrow mb-6 text-gold">Destacados</h4>
             <ul className="space-y-3">
               {featuredLinks.map((link) => (
                 <li key={link.name}>
                   <Link
                     href={link.path}
-                    className="link-underline text-sm transition-colors hover:text-ink"
+                    className="link-underline text-sm transition-colors hover:text-on-navy"
                   >
                     {link.name}
                   </Link>
@@ -110,24 +110,24 @@ export default function Footer() {
 
           {/* Contact Column */}
           <div className="lg:col-span-3">
-            <h4 className="eyebrow mb-6">Contacto</h4>
+            <h4 className="eyebrow mb-6 text-gold">Contacto</h4>
             <ul className="space-y-4 text-sm">
               <li className="flex items-start gap-3">
-                <MapPin size={16} strokeWidth={1.5} className="mt-0.5 shrink-0 text-accent" />
+                <MapPin size={16} strokeWidth={1.5} className="mt-0.5 shrink-0 text-gold" />
                 <span>
                   {settings?.contact.office || "Oficina Central"}<br />
                   {settings?.contact.address || "Buenos Aires, Argentina"}
                 </span>
               </li>
               <li className="flex items-center gap-3">
-                <Phone size={16} strokeWidth={1.5} className="shrink-0 text-accent" />
-                <a href={`https://wa.me/${settings?.whatsapp.number || '5491112345678'}`} target="_blank" rel="noopener noreferrer" className="link-underline transition-colors hover:text-ink">
+                <Phone size={16} strokeWidth={1.5} className="shrink-0 text-gold" />
+                <a href={`https://wa.me/${settings?.whatsapp.number || '5491112345678'}`} target="_blank" rel="noopener noreferrer" className="link-underline transition-colors hover:text-on-navy">
                   {settings?.contact.phone || "+54 9 11 1234-5678"}
                 </a>
               </li>
               <li className="flex items-center gap-3">
-                <Mail size={16} strokeWidth={1.5} className="shrink-0 text-accent" />
-                <a href={`mailto:${settings?.contact.email || "info@martin-amaya.com"}`} className="link-underline break-all transition-colors hover:text-ink">
+                <Mail size={16} strokeWidth={1.5} className="shrink-0 text-gold" />
+                <a href={`mailto:${settings?.contact.email || "info@martin-amaya.com"}`} className="link-underline break-all transition-colors hover:text-on-navy">
                   {settings?.contact.email || "info@martin-amaya.com"}
                 </a>
               </li>
@@ -136,28 +136,28 @@ export default function Footer() {
         </ScrollReveal>
 
         {/* Oversized wordmark */}
-        <ScrollReveal distance={24} className="mb-10 overflow-hidden border-t border-line pt-10">
-          <p className="select-none font-wordmark text-[17vw] leading-[0.85] tracking-[0.04em] text-ink lg:text-[12rem]">
-            J.MARTIN <span className="text-accent">AMAYA</span>
+        <ScrollReveal distance={24} className="mb-10 overflow-hidden border-t border-navy-line pt-10">
+          <p className="select-none font-wordmark text-[17vw] leading-[0.85] tracking-[0.04em] text-on-navy lg:text-[12rem]">
+            J.MARTIN <span className="text-gold">AMAYA</span>
           </p>
         </ScrollReveal>
 
         {/* Bottom Bar */}
-        <div className="flex flex-col items-center justify-between gap-6 border-t border-line pt-8 md:flex-row">
-          <p className="order-2 text-center text-xs text-ink-faint md:order-1 md:text-left">
+        <div className="flex flex-col items-center justify-between gap-6 border-t border-navy-line pt-8 md:flex-row">
+          <p className="order-2 text-center text-xs text-on-navy-soft/70 md:order-1 md:text-left">
             &copy; {currentYear} J. Martin Amaya Inmobiliaria. Todos los derechos reservados.
           </p>
           <div className="order-1 flex flex-wrap items-center justify-center gap-6 text-xs md:order-2">
-            <Link href="/privacidad" className="link-underline text-ink-faint transition-colors hover:text-ink">
+            <Link href="/privacidad" className="link-underline text-on-navy-soft/70 transition-colors hover:text-on-navy">
               Política de Privacidad
             </Link>
-            <Link href="/terminos" className="link-underline text-ink-faint transition-colors hover:text-ink">
+            <Link href="/terminos" className="link-underline text-on-navy-soft/70 transition-colors hover:text-on-navy">
               Términos de Servicio
             </Link>
             <button
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="group inline-flex items-center gap-1 text-ink-faint transition-colors hover:text-ink"
+              className="group inline-flex items-center gap-1 text-on-navy-soft/70 transition-colors hover:text-on-navy"
             >
               Volver arriba
               <ArrowUpRight size={14} strokeWidth={1.5} className="-rotate-45 transition-transform duration-300 group-hover:-translate-y-0.5" />

@@ -46,29 +46,29 @@ export default function SearchHero() {
   }
 
   return (
-    <section id="home" className="relative w-full">
-      <div className="container-custom grid grid-cols-1 items-center gap-16 py-14 md:py-20 lg:grid-cols-12 lg:gap-16 lg:py-24">
+    <section id="home" className="relative w-full bg-navy text-on-navy">
+      <div className="container-custom grid grid-cols-1 items-center gap-16 py-16 md:py-24 lg:grid-cols-12 lg:gap-16 lg:pt-24 lg:pb-32">
 
         {/* Left column: copy and search */}
         <div className="flex flex-col gap-10 lg:col-span-7">
           <div>
-            <motion.div {...riseIn(0)} className="eyebrow mb-6 inline-flex items-center gap-3 md:mb-8">
-              <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+            <motion.div {...riseIn(0)} className="eyebrow mb-6 inline-flex items-center gap-3 text-gold md:mb-8">
+              <span className="h-px w-8 bg-gold" />
               Agencia Inmobiliaria Premium
             </motion.div>
-            <h1 className="heading-display mb-6 text-5xl md:text-7xl lg:text-[5.5rem]">
+            <h1 className="heading-display mb-6 text-5xl text-on-navy md:text-7xl lg:text-[5.5rem]">
               <TextReveal text="El hogar que" immediate delay={0.1} className="block" />
-              <TextReveal text="imaginas, hoy." immediate delay={0.25} className="block italic text-accent" />
+              <TextReveal text="imaginas, hoy." immediate delay={0.25} className="block italic text-gold" />
             </h1>
             <motion.p
               {...riseIn(0.45)}
-              className="max-w-xl text-base leading-relaxed text-ink-soft md:text-lg"
+              className="max-w-xl text-base leading-relaxed text-on-navy-soft md:text-lg"
             >
               Descubre nuestra selección exclusiva de propiedades diseñadas para elevar tu estilo de vida.
             </motion.p>
           </div>
 
-          <motion.div {...riseIn(0.55)} className="card flex w-full max-w-2xl flex-col gap-2 p-2">
+          <motion.div {...riseIn(0.55)} className="flex w-full max-w-2xl flex-col gap-2 rounded-xl bg-surface p-2 text-ink">
             <div className="flex flex-wrap items-center gap-1">
               {PROPERTY_TYPES.map((type) => {
                 const Icon = type.icon
@@ -108,7 +108,7 @@ export default function SearchHero() {
               <button
                 type="button"
                 onClick={handleSearch}
-                className="btn-primary w-full shrink-0 sm:w-auto"
+                className="btn-gold w-full shrink-0 sm:w-auto"
               >
                 Buscar
               </button>
@@ -117,23 +117,23 @@ export default function SearchHero() {
 
           <motion.div
             {...riseIn(0.7)}
-            className="flex items-center gap-10 border-t border-line pt-8"
+            className="flex items-center gap-10 border-t border-navy-line pt-8"
           >
             <div>
-              <p className="font-display text-4xl text-ink lg:text-5xl">+500</p>
-              <p className="mt-1 text-xs text-ink-faint">Propiedades</p>
+              <p className="font-display text-4xl text-gold lg:text-5xl">+500</p>
+              <p className="mt-1 text-xs text-on-navy-soft">Propiedades</p>
             </div>
-            <div className="h-10 w-px bg-line" />
+            <div className="h-10 w-px bg-navy-line" />
             <div>
-              <p className="font-display text-4xl text-ink lg:text-5xl">+10k</p>
-              <p className="mt-1 text-xs text-ink-faint">Clientes Felices</p>
+              <p className="font-display text-4xl text-gold lg:text-5xl">+10k</p>
+              <p className="mt-1 text-xs text-on-navy-soft">Clientes Felices</p>
             </div>
           </motion.div>
         </div>
 
         {/* Right column: image */}
         <div className="group relative mx-auto hidden w-full max-w-[420px] lg:col-span-5 lg:block xl:max-w-[480px]">
-          <ImageReveal immediate delay={0.2} className="relative aspect-[4/5] rounded-xl bg-muted">
+          <ImageReveal immediate delay={0.2} className="relative aspect-[4/5] rounded-xl bg-navy-soft">
             <div className="relative h-full w-full">
               <Image
                 src="/images/hero-home.png"
@@ -149,7 +149,7 @@ export default function SearchHero() {
           {/* Decorative floating card */}
           <motion.div
             {...riseIn(1.1)}
-            className="card absolute -bottom-6 -left-6 p-5 xl:-bottom-8 xl:-left-8"
+            className="card absolute text-ink -bottom-6 -left-6 p-5 xl:-bottom-8 xl:-left-8"
           >
             <div className="flex items-center gap-4">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent-soft">

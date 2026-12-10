@@ -63,16 +63,16 @@ export default async function Home() {
       <AboutUs />
 
       {/* Call-to-action band */}
-      <section className="bg-accent text-canvas">
+      <section className="bg-navy text-on-navy">
         <div className="container-custom grid grid-cols-1 items-end gap-10 py-20 md:grid-cols-12 md:py-28">
           <div className="md:col-span-8">
             <TextReveal
               as="h2"
               text="¿Buscas vender o alquilar?"
-              className="heading-display mb-6 text-4xl text-canvas md:text-5xl lg:text-6xl"
+              className="heading-display mb-6 text-4xl text-on-navy md:text-5xl lg:text-6xl"
             />
             <ScrollReveal delay={0.1}>
-              <p className="max-w-xl text-base leading-relaxed text-canvas/75 md:text-lg">
+              <p className="max-w-xl text-base leading-relaxed text-on-navy-soft md:text-lg">
                 Obtén una tasación profesional y descubre cómo podemos ayudarte a encontrar al comprador ideal con nuestra estrategia de marketing premium.
               </p>
             </ScrollReveal>
@@ -80,7 +80,7 @@ export default async function Home() {
           <ScrollReveal delay={0.2} className="md:col-span-4 md:flex md:justify-end">
             <Link
               href="/#contacto"
-              className="btn group w-full bg-canvas text-ink hover:bg-accent-soft sm:w-auto"
+              className="btn-gold group w-full sm:w-auto"
             >
               Contactar ahora
               <ArrowRight
