@@ -3,6 +3,8 @@
 import { motion } from 'framer-motion'
 import { ReactNode } from 'react'
 
+export const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const
+
 interface ScrollRevealProps {
   children: ReactNode
   direction?: 'up' | 'down' | 'left' | 'right' | 'none'
@@ -12,13 +14,16 @@ interface ScrollRevealProps {
   className?: string
 }
 
-export default function ScrollReveal({ 
-  children, 
-  direction = 'up', 
-  delay = 0, 
-  duration = 0.5, 
-  distance = 25,
-  className = "" 
+/**
+ * Fades and slightly shifts its content into place the first time it enters the viewport.
+ */
+export default function ScrollReveal({
+  children,
+  direction = 'up',
+  delay = 0,
+  duration = 0.9,
+  distance = 16,
+  className = '',
 }: ScrollRevealProps) {
   const variants = {
     hidden: {
@@ -30,19 +35,15 @@ export default function ScrollReveal({
       opacity: 1,
       x: 0,
       y: 0,
-    }
+    },
   }
 
   return (
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, margin: "-100px" }}
-      transition={{ 
-        delay, 
-        duration, 
-        ease: [0.22, 1, 0.36, 1] // Super smooth ease out
-      }}
+      viewport={{ once: true, margin: '-80px' }}
+      transition={{ delay, duration, ease: EASE_OUT_EXPO }}
       variants={variants}
       className={className}
     >

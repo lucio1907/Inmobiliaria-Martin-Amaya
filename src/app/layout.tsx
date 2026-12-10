@@ -1,6 +1,21 @@
 import type { Metadata } from "next";
+import { Inter, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import NavigationWrapper from "@/components/NavigationWrapper";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-instrument-serif",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Amaya | Propiedades de Lujo",
@@ -13,12 +28,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className="overflow-x-hidden">
-      <body className="antialiased font-sans selection:bg-slate-900 selection:text-white w-full overflow-x-hidden relative">
-        <div className="relative w-full overflow-x-hidden min-h-screen flex flex-col">
-          <NavigationWrapper>
-            {children}
-          </NavigationWrapper>
+    <html lang="es" className={`${inter.variable} ${instrumentSerif.variable} overflow-x-hidden`}>
+      <body className="relative w-full overflow-x-hidden bg-canvas font-sans text-ink antialiased">
+        <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden">
+          <NavigationWrapper>{children}</NavigationWrapper>
         </div>
       </body>
     </html>

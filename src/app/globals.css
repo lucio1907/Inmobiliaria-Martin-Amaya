@@ -1,44 +1,88 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens — the single source of truth for the visual language.
+ * Components must use these semantic names (bg-canvas, text-ink, border-line,
+ * text-accent...) instead of raw palette colors.
+ */
 @theme {
-  --color-slate-50: #f8fafc;
-  --color-slate-900: #0f172a;
-  --color-slate-950: #020617;
-  --color-accent: #c5a059; /* Champagne Gold matching logo */
-  
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow-2xl: 0 35px 70px -15px rgb(0 0 0 / 0.4);
-  
-  --radius-3xl: 3rem;
-  --radius-2xl: 2rem;
+  /* Surfaces */
+  --color-canvas: #fafaf7;
+  --color-surface: #ffffff;
+  --color-muted: #f2f1ec;
+  --color-line: #e6e4dd;
+  --color-line-strong: #d4d1c7;
+
+  /* Text */
+  --color-ink: #111111;
+  --color-ink-soft: #57564f;
+  --color-ink-faint: #8c8a82;
+
+  /* Accent — deep olive */
+  --color-accent: #435a3a;
+  --color-accent-strong: #2f4229;
+  --color-accent-soft: #e8ece1;
+
+  /* Feedback */
+  --color-danger: #b4412f;
+  --color-danger-soft: #f6e6e2;
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+
+  --animate-fade-in: fade-in 0.6s var(--ease-out-expo) both;
+  --animate-fade-rise: fade-rise 0.8s var(--ease-out-expo) both;
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes fade-rise {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 }
 
-:root {
-  --background: #020617;
-  --foreground: #f8fafc;
-  --surface: #0f172a;
+/* Fonts are loaded with next/font in app/layout.tsx and exposed as CSS variables. */
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-instrument-serif), ui-serif, Georgia, serif;
 }
 
-html, body {
+html,
+body {
   max-width: 100vw;
   width: 100%;
-  overflow-x: clip; 
+  overflow-x: clip;
   position: relative;
   scroll-behavior: smooth;
 }
 
 body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-button, 
+::selection {
+  background-color: var(--color-accent);
+  color: var(--color-canvas);
+}
+
+button,
 [role="button"],
 input[type="submit"],
 input[type="button"] {
   cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
 }
 
 /* Remove arrows from number inputs */
@@ -48,49 +92,93 @@ input::-webkit-inner-spin-button {
   margin: 0;
 }
 
-input[type=number] {
+input[type="number"] {
   -moz-appearance: textfield;
   appearance: textfield;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 @layer components {
-  .luxe-bg {
-    @apply fixed inset-0 -z-10 overflow-hidden pointer-events-none;
-    background: 
-      radial-gradient(circle at 0% 0%, rgba(15, 23, 42, 0.8) 0, transparent 40%),
-      radial-gradient(circle at 100% 0%, rgba(15, 23, 42, 0.8) 0, transparent 40%),
-      radial-gradient(circle at 50% 50%, rgba(2, 6, 23, 1) 0, transparent 100%);
-  }
-
-  .mesh-glow {
-    @apply absolute w-[800px] h-[800px] rounded-full blur-[160px] opacity-10 pointer-events-none;
-  }
-
   .container-custom {
-    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
-  }
-  
-  .card-premium {
-    @apply bg-slate-900/40 backdrop-blur-2xl rounded-[2.5rem] border border-white/5 transition-all duration-300 hover:border-accent/40 hover:shadow-[0_0_80px_-20px_rgba(197,160,89,0.2)] hover:-translate-y-2;
-  }
-  
-  .aspect-property {
-    @apply aspect-[4/3] object-cover rounded-t-[2.5rem];
+    @apply mx-auto max-w-7xl px-5 sm:px-8 lg:px-10;
   }
 
-  .divider-fine {
-    @apply h-[1px] w-full bg-gradient-to-r from-transparent via-white/10 to-transparent;
+  /* Small uppercase label above headings */
+  .eyebrow {
+    @apply text-[11px] font-medium uppercase tracking-[0.18em] text-ink-faint;
   }
 
-  .border-gold-thin {
-    @apply border border-accent/30;
+  /* Large editorial serif heading */
+  .heading-display {
+    @apply font-display font-normal leading-[1.05] tracking-[-0.01em] text-ink;
   }
 
-  .text-gold {
-    @apply text-accent;
+  /* Thin rule */
+  .hairline {
+    @apply h-px w-full bg-line;
   }
 
-  .bg-gold {
-    @apply bg-accent;
+  /* Link with an underline that grows from the left on hover */
+  .link-underline {
+    @apply relative inline-block;
+  }
+  .link-underline::after {
+    content: "";
+    @apply absolute -bottom-0.5 left-0 h-px w-full origin-right scale-x-0 bg-current transition-transform duration-500 ease-out-expo;
+  }
+  .link-underline:hover::after,
+  .link-underline:focus-visible::after {
+    @apply origin-left scale-x-100;
+  }
+
+  /* Buttons */
+  .btn,
+  .btn-primary,
+  .btn-accent,
+  .btn-secondary,
+  .btn-ghost,
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-medium transition-all duration-300 ease-out-expo active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-ink text-canvas hover:bg-accent;
+  }
+  .btn-accent {
+    @apply bg-accent text-canvas hover:bg-accent-strong;
+  }
+  .btn-secondary {
+    @apply border border-line-strong bg-transparent text-ink hover:border-ink;
+  }
+  .btn-ghost {
+    @apply px-3 text-ink-soft hover:bg-muted hover:text-ink;
+  }
+  .btn-danger {
+    @apply bg-danger text-canvas hover:opacity-90;
+  }
+
+  /* Form fields */
+  .field-label {
+    @apply mb-2 block text-xs font-medium text-ink-soft;
+  }
+  .field-input {
+    @apply w-full rounded-lg border border-line bg-surface px-4 py-3 text-sm text-ink placeholder:text-ink-faint transition-colors duration-200 hover:border-line-strong focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15;
+  }
+
+  /* Neutral surface card */
+  .card {
+    @apply rounded-xl border border-line bg-surface;
   }
 }

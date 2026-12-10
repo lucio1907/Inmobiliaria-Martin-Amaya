@@ -10,11 +10,13 @@ export default function Logo({ className = "" }: { className?: string }) {
   useEffect(() => {
     getSettings().then(setSettings)
   }, [])
+
   return (
-    <div className={`text-xl md:text-2xl font-black tracking-tight text-white flex flex-col leading-none ${className}`}>
-      <span className="text-accent">J.MARTIN</span>
-      <span className="text-center tracking-[0.2em] text-base md:text-lg">AMAYA</span>
-      <span className="text-center text-[7px] md:text-[9px] text-slate-400 font-bold tracking-widest uppercase mt-1">
+    <div className={`flex flex-col leading-none text-ink ${className}`}>
+      <span className="font-display text-[1.6rem] tracking-[-0.01em] md:text-[1.75rem]">
+        J. Martin <span className="italic text-accent">Amaya</span>
+      </span>
+      <span className="mt-1 text-[9px] font-medium uppercase tracking-[0.22em] text-ink-faint md:text-[10px]">
         {settings?.about.professional_title || "M.P. N° 4022"}
       </span>
     </div>

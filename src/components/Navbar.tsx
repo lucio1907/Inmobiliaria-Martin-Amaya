@@ -1,16 +1,31 @@
 'use client'
 
 import Link from 'next/link'
-import Image from 'next/image'
 import { useScroll } from '@/hooks/useScroll'
 import Logo from '@/components/Logo'
 import { useState, useEffect } from 'react'
-import { Menu, X } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { EASE_OUT_EXPO } from '@/components/ScrollReveal'
+
+const navLinks = [
+  { href: '/', label: 'Inicio', isScroll: true },
+  { href: '/#propiedades', label: 'Propiedades Destacadas', isScroll: true },
+  { href: '/#servicios', label: 'Servicios', isScroll: true },
+  { href: '/#nosotros', label: 'Nosotros', isScroll: true },
+  { href: '/#contacto', label: 'Contacto', isScroll: true },
+]
 
 export default function Navbar() {
   const { handleScrollToSection } = useScroll()
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const [isScrolled, setIsScrolled] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   // Prevent scrolling when mobile menu is open
   useEffect(() => {
@@ -21,20 +36,12 @@ export default function Navbar() {
       document.body.style.overflow = ''
       document.documentElement.style.overflow = ''
     }
-    
+
     return () => {
       document.body.style.overflow = ''
       document.documentElement.style.overflow = ''
     }
   }, [isMobileMenuOpen])
-
-  const navLinks = [
-    { href: '/', label: 'Inicio', isScroll: true },
-    { href: '/#propiedades', label: 'Propiedades Destacadas', isScroll: true },
-    { href: '/#servicios', label: 'Servicios', isScroll: true },
-    { href: '/#nosotros', label: 'Nosotros', isScroll: true },
-    { href: '/#contacto', label: 'Contacto', isScroll: true },
-  ]
 
   const onNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string, isScroll: boolean) => {
     setIsMobileMenuOpen(false)
@@ -43,76 +50,102 @@ export default function Navbar() {
     }
   }
 
+  const sectionLinks = navLinks.filter((link) => link.label !== 'Contacto')
+  const contactLink = navLinks.find((link) => link.label === 'Contacto')!
+
   return (
     <>
-      <nav className="w-full fixed top-0 left-0 right-0 z-50 bg-slate-950/80 backdrop-blur-xl border-b border-white/5">
-        <div className="container-custom h-20 md:h-24 flex items-center justify-between">
+      <motion.nav
+        initial={{ y: -20, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.8, ease: EASE_OUT_EXPO }}
+        className={`fixed inset-x-0 top-0 z-50 w-full border-b transition-[background-color,border-color] duration-500 ${
+          isScrolled || isMobileMenuOpen
+            ? 'border-line bg-canvas/85 backdrop-blur-md'
+            : 'border-transparent bg-canvas'
+        }`}
+      >
+        <div className="container-custom flex h-20 items-center justify-between">
           <Link
             href="/"
             onClick={(e) => onNavClick(e, '/', true)}
-            className="flex items-center gap-2 sm:gap-4 group z-[60]"
+            className="relative z-[60]"
           >
-            <div className="relative pb-1 transition-all duration-500 group-hover:scale-105">
-              <Logo />
-            </div>
+            <Logo />
           </Link>
 
           {/* Desktop Menu */}
-          <div className="hidden lg:flex items-center gap-8">
-            {navLinks.map((link) => (
+          <div className="hidden items-center gap-9 lg:flex">
+            {sectionLinks.map((link) => (
               <Link
                 key={link.label}
                 href={link.href}
-                onClick={(e) => link.isScroll ? onNavClick(e, link.href, true) : null}
-                className={`relative text-sm font-bold transition-colors tracking-wide uppercase group py-2 ${link.label === 'Contacto' ? 'text-slate-200 hover:text-white' : 'text-slate-400 hover:text-accent'
-                  }`}
+                onClick={(e) => onNavClick(e, link.href, link.isScroll)}
+                className="link-underline text-sm text-ink-soft transition-colors duration-300 hover:text-ink"
               >
                 {link.label}
-                <span className={`absolute bottom-0 left-0 w-0 h-0.5 transition-all duration-300 group-hover:w-full rounded-full ${link.label === 'Contacto' ? 'bg-white/80' : 'bg-accent/80 shadow-[0_0_10px_rgba(197,160,89,0.5)]'
-                  }`}></span>
               </Link>
             ))}
+            <Link
+              href={contactLink.href}
+              onClick={(e) => onNavClick(e, contactLink.href, contactLink.isScroll)}
+              className="btn-primary px-5 py-2.5"
+            >
+              {contactLink.label}
+            </Link>
           </div>
 
           {/* Mobile Menu Toggle */}
           <button
-            className="lg:hidden p-2 text-slate-300 hover:text-white transition-colors z-[60]"
+            className="relative z-[60] flex h-10 w-10 flex-col items-center justify-center gap-1.5 lg:hidden"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             aria-label="Toggle menu"
+            aria-expanded={isMobileMenuOpen}
           >
-            {isMobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
+            <span
+              className={`block h-px w-6 bg-ink transition-transform duration-500 ease-out-expo ${
+                isMobileMenuOpen ? 'translate-y-[3.5px] rotate-45' : ''
+              }`}
+            />
+            <span
+              className={`block h-px w-6 bg-ink transition-transform duration-500 ease-out-expo ${
+                isMobileMenuOpen ? '-translate-y-[3.5px] -rotate-45' : ''
+              }`}
+            />
           </button>
         </div>
-      </nav>
+      </motion.nav>
 
       {/* Mobile Menu Overlay */}
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-40 bg-slate-950/95 backdrop-blur-3xl lg:hidden flex items-center justify-center pt-20"
+            initial={{ clipPath: 'inset(0% 0% 100% 0%)' }}
+            animate={{ clipPath: 'inset(0% 0% 0% 0%)' }}
+            exit={{ clipPath: 'inset(0% 0% 100% 0%)' }}
+            transition={{ duration: 0.7, ease: EASE_OUT_EXPO }}
+            className="fixed inset-0 z-40 flex flex-col bg-canvas pt-20 lg:hidden"
           >
-            <div className="flex flex-col items-center gap-6 text-center p-6 w-full max-h-[85vh] overflow-y-auto">
+            <nav className="container-custom flex flex-1 flex-col justify-center gap-2 overflow-y-auto py-10">
               {navLinks.map((link, index) => (
-                <motion.div
-                  key={link.label}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: index * 0.05 }}
-                  className="w-full"
-                >
-                  <Link
-                    href={link.href}
-                    onClick={(e) => onNavClick(e, link.href, link.isScroll)}
-                    className="block text-xl sm:text-2xl font-black text-slate-300 hover:text-accent transition-colors tracking-widest uppercase w-full py-4 border-b border-white/5"
+                <div key={link.label} className="overflow-hidden">
+                  <motion.div
+                    initial={{ y: '100%' }}
+                    animate={{ y: '0%' }}
+                    transition={{ duration: 0.8, delay: 0.15 + index * 0.06, ease: EASE_OUT_EXPO }}
                   >
-                    {link.label}
-                  </Link>
-                </motion.div>
+                    <Link
+                      href={link.href}
+                      onClick={(e) => onNavClick(e, link.href, link.isScroll)}
+                      className="flex items-baseline gap-4 border-b border-line py-4 font-display text-4xl text-ink transition-colors hover:text-accent sm:text-5xl"
+                    >
+                      <span className="font-sans text-xs text-ink-faint">0{index + 1}</span>
+                      {link.label}
+                    </Link>
+                  </motion.div>
+                </div>
               ))}
-            </div>
+            </nav>
           </motion.div>
         )}
       </AnimatePresence>
