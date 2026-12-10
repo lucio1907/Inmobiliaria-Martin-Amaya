@@ -1,9 +1,9 @@
 'use client'
 
-import { motion } from 'framer-motion'
 import { Home, Calculator, Briefcase, Key, ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import ScrollReveal from './ScrollReveal'
+import TextReveal from './motion/TextReveal'
 
 const services = [
   {
@@ -34,52 +34,46 @@ const services = [
 
 export default function Services() {
   return (
-    <section id="servicios" className="pt-8 pb-16 md:pb-20 relative overflow-hidden">
-      {/* Background decoration */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-accent/5 rounded-full blur-[100px] pointer-events-none" />
-      
-      <div className="container-custom relative z-10 w-full">
-        <div className="mb-10 md:mb-12">
-          <motion.h2 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-3xl md:text-4xl lg:text-5xl font-black text-white mb-3 md:mb-4 tracking-tighter"
-          >
-            Nuestros Servicios
-          </motion.h2>
-          <motion.div 
-            initial={{ opacity: 0, scaleX: 0 }}
-            whileInView={{ opacity: 1, scaleX: 1 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.2, duration: 0.8 }}
-            className="h-1 w-16 md:w-24 bg-accent rounded-full"
+    <section id="servicios" className="bg-muted py-20 md:py-28">
+      <div className="container-custom w-full">
+        <div className="mb-12 md:mb-16">
+          <TextReveal
+            as="h2"
+            text="Nuestros Servicios"
+            className="heading-display text-4xl md:text-5xl lg:text-6xl"
           />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
+        <div className="grid grid-cols-1 border-l border-t border-line-strong lg:grid-cols-2">
           {services.map((service, index) => (
             <ScrollReveal
               key={index}
-              delay={index * 0.1}
+              delay={index * 0.08}
               direction="up"
-              className="group p-5 md:p-8 lg:p-10 bg-slate-900/40 backdrop-blur-xl border border-white/5 rounded-[1.5rem] md:rounded-[2.5rem] transition-all duration-500 hover:border-accent/20 hover:shadow-[0_0_50px_-10px_rgba(197,160,89,0.1)] flex flex-col sm:flex-row items-start gap-4 md:gap-6 lg:gap-8"
+              className="group flex flex-col gap-8 border-b border-r border-line-strong p-8 transition-colors duration-500 ease-out-expo hover:bg-surface md:p-10 lg:p-12"
             >
-              <div className="w-12 h-12 md:w-16 md:h-16 bg-slate-800 rounded-xl flex items-center justify-center text-accent group-hover:bg-accent group-hover:text-slate-950 transition-all duration-500 shrink-0 shadow-lg border border-white/5">
-                <service.icon className="w-6 h-6 md:w-8 md:h-8" />
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-ink-faint">0{index + 1}</span>
+                <div className="flex h-11 w-11 items-center justify-center rounded-full border border-line-strong text-accent transition-colors duration-500 ease-out-expo group-hover:border-accent group-hover:bg-accent group-hover:text-canvas">
+                  <service.icon size={18} strokeWidth={1.5} />
+                </div>
               </div>
-              
-              <div className="space-y-2 md:space-y-3">
-                <h3 className="text-xl md:text-2xl font-black text-white leading-tight">{service.title}</h3>
-                <p className="text-slate-400 text-sm md:text-base leading-relaxed font-medium">
+
+              <div className="space-y-3">
+                <h3 className="font-display text-3xl leading-tight text-ink md:text-4xl">{service.title}</h3>
+                <p className="max-w-md text-sm leading-relaxed text-ink-soft md:text-base">
                   {service.description}
                 </p>
-                <Link 
+                <Link
                   href={service.link}
-                  className="inline-flex items-center gap-2 md:gap-3 text-[10px] md:text-xs font-black uppercase tracking-[0.2em] text-accent/60 group-hover:text-accent transition-colors pt-2"
+                  className="group/link inline-flex items-center gap-2 pt-3 text-sm text-ink transition-colors duration-300 hover:text-accent"
                 >
-                  Saber más
-                  <ArrowRight size={16} className="transition-transform group-hover:translate-x-1 w-4 h-4 md:w-5 md:h-5" />
+                  <span className="link-underline">Saber más</span>
+                  <ArrowRight
+                    size={15}
+                    strokeWidth={1.5}
+                    className="transition-transform duration-500 ease-out-expo group-hover/link:translate-x-1"
+                  />
                 </Link>
               </div>
             </ScrollReveal>
@@ -89,4 +83,3 @@ export default function Services() {
     </section>
   )
 }
-

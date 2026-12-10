@@ -1,5 +1,7 @@
 'use server'
 
+import { toIsoDate } from '@/lib/dates'
+import type { Query, QueryDocumentSnapshot } from 'firebase-admin/firestore'
 import { adminDb } from '@/lib/firebase-admin'
 import { Property } from '@/types/property'
 import { revalidatePath } from 'next/cache'
@@ -16,7 +18,7 @@ export async function getProperties(filters?: Partial<{
   featured: boolean;
 }>) {
   try {
-    let query: any = adminDb.collection(COLLECTION_NAME);
+    let query: Query = adminDb.collection(COLLECTION_NAME);
 
     if (filters?.type && filters.type !== 'all') {
       query = query.where('type', '==', filters.type);
@@ -40,12 +42,12 @@ export async function getProperties(filters?: Partial<{
     }
 
     const snapshot = await query.get();
-    let properties = snapshot.docs.map((doc: any) => {
+    let properties = snapshot.docs.map((doc: QueryDocumentSnapshot) => {
       const data = doc.data();
       return {
         id: doc.id,
         ...data,
-        createdAt: data.createdAt?.toDate?.()?.toISOString() || new Date(data.createdAt).toISOString(),
+        createdAt: toIsoDate(data.createdAt),
       };
     }) as Property[];
 
@@ -82,7 +84,7 @@ export async function getPropertyBySlug(slug: string) {
     return { 
       id: doc.id, 
       ...data,
-      createdAt: data.createdAt?.toDate?.()?.toISOString() || new Date(data.createdAt).toISOString(),
+      createdAt: toIsoDate(data.createdAt),
     } as Property;
   } catch (error) {
     console.error('Error fetching property by slug:', error);
@@ -108,7 +110,11 @@ export async function createProperty(data: Omit<Property, 'id' | 'createdAt'>) {
 
 export async function updateProperty(id: string, data: Partial<Property>) {
   try {
-    await adminDb.collection(COLLECTION_NAME).doc(id).update(data);
+    // id and createdAt are owned by the server: never let a client payload overwrite them
+    const editable: Partial<Property> = { ...data };
+    delete editable.id;
+    delete editable.createdAt;
+    await adminDb.collection(COLLECTION_NAME).doc(id).update(editable);
     revalidatePath('/');
     revalidatePath('/propiedades');
     revalidatePath(`/propiedades/${data.slug || id}`);

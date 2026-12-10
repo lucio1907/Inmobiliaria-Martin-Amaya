@@ -6,6 +6,8 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { clsx, type ClassValue } from 'clsx'
 import { twMerge } from 'tailwind-merge'
 import { X, ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react'
+import ImageReveal from '@/components/motion/ImageReveal'
+import { EASE_OUT_EXPO } from '@/components/ScrollReveal'
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -29,8 +31,8 @@ export default function BentoGallery({ images, title }: { images: string[], titl
   }, [selectedImage])
 
   if (!images || images.length === 0) return (
-    <div className="aspect-video bg-slate-900 rounded-2xl border border-white/5 flex items-center justify-center">
-      <span className="text-slate-600 font-black uppercase tracking-[0.3em] text-[10px]">Sin imágenes disponibles</span>
+    <div className="aspect-video rounded-xl bg-muted flex items-center justify-center">
+      <span className="eyebrow">Sin imágenes disponibles</span>
     </div>
   )
 
@@ -59,14 +61,11 @@ export default function BentoGallery({ images, title }: { images: string[], titl
         images.length >= 3 && "grid-cols-2 md:grid-cols-4 auto-rows-[150px] md:auto-rows-[300px]"
       )}>
         {displayImages.map((img, i) => (
-          <motion.div
+          <div
             key={i}
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: i * 0.1 }}
             onClick={() => openLightbox(i)}
             className={cn(
-              "relative rounded-xl md:rounded-2xl overflow-hidden border border-white/5 shadow-xl md:shadow-2xl transition-all duration-500 cursor-pointer group",
+              "relative rounded-lg overflow-hidden bg-muted cursor-pointer group",
               images.length === 1 && "aspect-video md:aspect-[21/9]",
               images.length >= 3 && i === 0 && "col-span-2 row-span-2",
               images.length === 3 && i > 0 && "col-span-1 md:col-span-2 row-span-1",
@@ -75,26 +74,28 @@ export default function BentoGallery({ images, title }: { images: string[], titl
               images.length >= 5 && i > 0 && "col-span-1 row-span-1"
             )}
           >
-            <CldImage
-              src={img}
-              alt={`${title} - Imagen ${i + 1}`}
-              fill
-              priority={i === 0}
-              className="object-cover transition-transform duration-500 group-hover:scale-105"
-              sizes={i === 0 ? "(max-width: 768px) 100vw, 1000px" : "(max-width: 768px) 50vw, 500px"}
-            />
-            
-            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-500 flex items-center justify-center">
-              <Maximize2 className="text-white opacity-0 group-hover:opacity-100 transition-opacity scale-75 group-hover:scale-100 transition-transform duration-500 w-6 h-6 md:w-8 md:h-8" />
+            <ImageReveal immediate delay={0.15 + i * 0.08} className="absolute inset-0">
+              <CldImage
+                src={img}
+                alt={`${title} - Imagen ${i + 1}`}
+                fill
+                priority={i === 0}
+                className="object-cover transition-transform duration-700 ease-out-expo group-hover:scale-[1.03]"
+                sizes={i === 0 ? "(max-width: 768px) 100vw, 1000px" : "(max-width: 768px) 50vw, 500px"}
+              />
+            </ImageReveal>
+
+            <div className="absolute inset-0 bg-ink/0 group-hover:bg-ink/10 transition-colors duration-500 flex items-center justify-center">
+              <Maximize2 strokeWidth={1.5} className="text-canvas opacity-0 group-hover:opacity-100 transition-opacity duration-500 w-5 h-5 md:w-6 md:h-6" />
             </div>
 
             {i === 4 && showMore && (
-              <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-md flex flex-col items-center justify-center text-white pointer-events-none border border-accent/20">
-                <span className="text-3xl md:text-5xl font-black text-accent leading-none">+{images.length - 5}</span>
-                <span className="text-[8px] md:text-[10px] font-black uppercase tracking-[0.3em] mt-1 md:mt-2">Fotos</span>
+              <div className="absolute inset-0 bg-ink/55 flex flex-col items-center justify-center text-canvas pointer-events-none">
+                <span className="font-display text-4xl md:text-5xl leading-none">+{images.length - 5}</span>
+                <span className="text-[11px] font-medium uppercase tracking-[0.18em] mt-2">Fotos</span>
               </div>
             )}
-          </motion.div>
+          </div>
         ))}
       </div>
 
@@ -105,33 +106,34 @@ export default function BentoGallery({ images, title }: { images: string[], titl
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={closeLightbox}
-            className="fixed inset-0 z-[100] bg-slate-950/95 backdrop-blur-xl flex items-center justify-center p-4 md:p-12"
+            className="fixed inset-0 z-[100] bg-ink/90 flex items-center justify-center p-4 md:p-12"
           >
             <button 
               onClick={closeLightbox}
-              className="absolute top-4 right-4 md:top-8 md:right-8 text-white/70 hover:text-white transition-all z-50 bg-slate-900/50 hover:bg-slate-900 p-3 rounded-full backdrop-blur-md border border-white/10"
+              className="absolute top-4 right-4 md:top-8 md:right-8 z-50 rounded-full border border-canvas/20 p-3 text-canvas/70 transition-colors duration-300 hover:border-canvas/60 hover:text-canvas"
             >
-              <X size={28} className="md:w-8 md:h-8" />
+              <X size={20} strokeWidth={1.5} />
             </button>
 
             <button 
               onClick={prevImage}
-              className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 text-white/50 hover:text-white transition-colors z-50 bg-white/5 p-4 rounded-full backdrop-blur-md"
+              className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 z-50 rounded-full border border-canvas/20 p-3 md:p-4 text-canvas/70 transition-colors duration-300 hover:border-canvas/60 hover:text-canvas"
             >
-              <ChevronLeft size={32} />
+              <ChevronLeft size={24} strokeWidth={1.5} />
             </button>
 
             <button 
               onClick={nextImage}
-              className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 text-white/50 hover:text-white transition-colors z-50 bg-white/5 p-4 rounded-full backdrop-blur-md"
+              className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 z-50 rounded-full border border-canvas/20 p-3 md:p-4 text-canvas/70 transition-colors duration-300 hover:border-canvas/60 hover:text-canvas"
             >
-              <ChevronRight size={32} />
+              <ChevronRight size={24} strokeWidth={1.5} />
             </button>
 
             <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
+              initial={{ scale: 0.97, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
+              exit={{ scale: 0.97, opacity: 0 }}
+              transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
               className="relative w-full h-full flex items-center justify-center"
               onClick={(e) => e.stopPropagation()}
             >
@@ -140,9 +142,9 @@ export default function BentoGallery({ images, title }: { images: string[], titl
                 alt={`${title} - Vista completa`}
                 width={1920}
                 height={1080}
-                className="max-w-full max-h-full object-contain rounded-2xl"
+                className="max-w-full max-h-full object-contain rounded-lg"
               />
-              <div className="absolute bottom-0 left-1/2 -translate-x-1/2 text-white/60 text-sm font-medium py-4">
+              <div className="absolute bottom-0 left-1/2 -translate-x-1/2 py-4 text-sm tabular-nums text-canvas/60">
                 {selectedImage + 1} / {images.length}
               </div>
             </motion.div>

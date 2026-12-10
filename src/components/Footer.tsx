@@ -1,77 +1,83 @@
 'use client'
 
+import { useSettings } from '@/components/SettingsProvider'
 import Link from "next/link"
-import { Facebook, Instagram, Linkedin, Mail, MapPin, Phone, ArrowRight, Music } from "lucide-react"
+import { Facebook, Instagram, Linkedin, Mail, MapPin, Phone, Music, ArrowUpRight } from "lucide-react"
 import Logo from '@/components/Logo'
+import ScrollReveal from '@/components/ScrollReveal'
 import { useScroll } from "@/hooks/useScroll"
-import { getSettings } from "@/app/actions/settings"
-import { useEffect, useState } from "react"
-import { SiteSettings } from "@/types/settings"
+
+const navigationLinks = [
+  { name: 'Inicio', path: '/' },
+  { name: 'Propiedades', path: '/#propiedades' },
+  { name: 'Servicios', path: '/#servicios' },
+  { name: 'Nosotros', path: '/#nosotros' },
+  { name: 'Contacto', path: '/#contacto' },
+]
+
+const featuredLinks = [
+  { name: 'Casas en Venta', path: '/propiedades?type=Casa&operation=Venta' },
+  { name: 'Departamentos', path: '/propiedades?type=Departamento' },
+  { name: 'Alquileres', path: '/propiedades?operation=Alquiler' },
+  { name: 'Lotes y Terrenos', path: '/propiedades?type=Lote' },
+]
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
   const { handleScrollToSection } = useScroll();
-  const [settings, setSettings] = useState<SiteSettings | null>(null)
+  const settings = useSettings()
 
-  useEffect(() => {
-    getSettings().then(setSettings)
-  }, [])
+  const socialLinks = [
+    { label: 'Instagram', href: settings.social.instagram || "https://instagram.com", icon: Instagram },
+    { label: 'Facebook', href: settings.social.facebook || "https://facebook.com", icon: Facebook },
+    { label: 'TikTok', href: settings.social.tiktok || "https://tiktok.com", icon: Music },
+    { label: 'LinkedIn', href: settings.social.linkedin || "https://linkedin.com", icon: Linkedin },
+  ]
 
   return (
-    <footer className="relative bg-slate-950 text-slate-300 pt-16 md:pt-24 pb-8 md:pb-12 overflow-hidden border-t border-white/10 mt-12 md:mt-20">
-      {/* Background Glow */}
-      <div className="absolute top-0 right-1/4 w-[500px] h-[500px] bg-accent/5 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-blue-500/5 rounded-full blur-[100px] pointer-events-none" />
-
-      <div className="container-custom relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8 mb-12 md:mb-16">
+    <footer className="mt-24 bg-navy pt-20 pb-10 text-on-navy-soft md:mt-32">
+      <div className="container-custom">
+        <ScrollReveal className="mb-16 grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
 
           {/* Brand Column */}
-          <div className="space-y-6">
+          <div className="space-y-6 lg:col-span-5">
             <Link
               href="/"
               onClick={(e) => handleScrollToSection(e, '/')}
               className="inline-block"
             >
-              <Logo />
+              <Logo tone="dark" />
             </Link>
-            <p className="text-slate-400 text-sm leading-relaxed max-w-sm">
-              {settings?.about.summary || "Tu Inmobiliaria de Confianza M.P. N° 4022. Ofrecemos un servicio premium y personalizado para encontrar la propiedad de tus sueños."}
+            <p className="max-w-sm text-sm leading-relaxed">
+              {settings.about.summary || "Tu Inmobiliaria de Confianza M.P. N° 4022. Ofrecemos un servicio premium y personalizado para encontrar la propiedad de tus sueños."}
             </p>
-            <div className="flex items-center gap-4">
-              <a href={settings?.social.instagram || "https://instagram.com"} target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-slate-900 flex items-center justify-center text-slate-400 hover:bg-accent hover:text-slate-950 transition-all shadow-lg border border-white/5 hover:border-accent/50">
-                <Instagram size={18} />
-              </a>
-              <a href={settings?.social.facebook || "https://facebook.com"} target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-slate-900 flex items-center justify-center text-slate-400 hover:bg-accent hover:text-slate-950 transition-all shadow-lg border border-white/5 hover:border-accent/50">
-                <Facebook size={18} />
-              </a>
-              <a href={settings?.social.tiktok || "https://tiktok.com"} target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-slate-900 flex items-center justify-center text-slate-400 hover:bg-accent hover:text-slate-950 transition-all shadow-lg border border-white/5 hover:border-accent/50">
-                <Music size={18} />
-              </a>
-              <a href={settings?.social.linkedin || "https://linkedin.com"} target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-slate-900 flex items-center justify-center text-slate-400 hover:bg-accent hover:text-slate-950 transition-all shadow-lg border border-white/5 hover:border-accent/50">
-                <Linkedin size={18} />
-              </a>
+            <div className="flex items-center gap-2">
+              {socialLinks.map(({ label, href, icon: Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-navy-line text-on-navy-soft transition-all duration-300 hover:-translate-y-0.5 hover:border-gold hover:text-gold"
+                >
+                  <Icon size={16} strokeWidth={1.5} />
+                </a>
+              ))}
             </div>
           </div>
 
           {/* Quick Links Column */}
-          <div>
-            <h4 className="text-white font-black uppercase tracking-[0.2em] mb-6 text-sm">Navegación</h4>
-            <ul className="space-y-4">
-              {[
-                { name: 'Inicio', path: '/' },
-                { name: 'Propiedades', path: '/#propiedades' },
-                { name: 'Servicios', path: '/#servicios' },
-                { name: 'Nosotros', path: '/#nosotros' },
-                { name: 'Contacto', path: '/#contacto' }
-              ].map((link) => (
+          <div className="lg:col-span-2">
+            <h4 className="eyebrow mb-6 text-gold">Navegación</h4>
+            <ul className="space-y-3">
+              {navigationLinks.map((link) => (
                 <li key={link.name}>
                   <Link
                     href={link.path}
                     onClick={link.path.startsWith('/#') ? (e) => handleScrollToSection(e, link.path.substring(1)) : undefined}
-                    className="group flex items-center gap-2 text-slate-400 hover:text-accent transition-colors text-sm font-medium"
+                    className="link-underline text-sm transition-colors hover:text-on-navy"
                   >
-                    <ArrowRight size={14} className="opacity-0 -ml-4 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300 text-accent" />
                     {link.name}
                   </Link>
                 </li>
@@ -80,19 +86,14 @@ export default function Footer() {
           </div>
 
           {/* Properties Column */}
-          <div>
-            <h4 className="text-white font-black uppercase tracking-[0.2em] mb-6 text-sm">Destacados</h4>
-            <ul className="space-y-4">
-              {[
-                { name: 'Casas en Venta', path: '/propiedades?type=Casa&operation=Venta' },
-                { name: 'Departamentos', path: '/propiedades?type=Departamento' },
-                { name: 'Alquileres', path: '/propiedades?operation=Alquiler' },
-                { name: 'Lotes y Terrenos', path: '/propiedades?type=Lote' }
-              ].map((link) => (
+          <div className="lg:col-span-2">
+            <h4 className="eyebrow mb-6 text-gold">Destacados</h4>
+            <ul className="space-y-3">
+              {featuredLinks.map((link) => (
                 <li key={link.name}>
                   <Link
                     href={link.path}
-                    className="text-slate-400 hover:text-accent transition-colors text-sm font-medium"
+                    className="link-underline text-sm transition-colors hover:text-on-navy"
                   >
                     {link.name}
                   </Link>
@@ -102,45 +103,59 @@ export default function Footer() {
           </div>
 
           {/* Contact Column */}
-          <div>
-            <h4 className="text-white font-black uppercase tracking-[0.2em] mb-6 text-sm">Contacto</h4>
-            <ul className="space-y-5">
-              <li className="flex items-start gap-4 text-sm text-slate-400 font-medium">
-                <MapPin size={18} className="text-accent shrink-0 mt-0.5" />
+          <div className="lg:col-span-3">
+            <h4 className="eyebrow mb-6 text-gold">Contacto</h4>
+            <ul className="space-y-4 text-sm">
+              <li className="flex items-start gap-3">
+                <MapPin size={16} strokeWidth={1.5} className="mt-0.5 shrink-0 text-gold" />
                 <span>
-                  {settings?.contact.office || "Oficina Central"}<br />
-                  {settings?.contact.address || "Buenos Aires, Argentina"}
+                  {settings.contact.office || "Oficina Central"}<br />
+                  {settings.contact.address || "Buenos Aires, Argentina"}
                 </span>
               </li>
-              <li className="flex items-center gap-4 text-sm text-slate-400 font-medium group">
-                <Phone size={18} className="text-accent shrink-0" />
-                <a href={`https://wa.me/${settings?.whatsapp.number || '5491112345678'}`} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">
-                  {settings?.contact.phone || "+54 9 11 1234-5678"}
+              <li className="flex items-center gap-3">
+                <Phone size={16} strokeWidth={1.5} className="shrink-0 text-gold" />
+                <a href={`https://wa.me/${settings.whatsapp.number || '5491112345678'}`} target="_blank" rel="noopener noreferrer" className="link-underline transition-colors hover:text-on-navy">
+                  {settings.contact.phone || "+54 9 11 1234-5678"}
                 </a>
               </li>
-              <li className="flex items-center gap-4 text-sm text-slate-400 font-medium group">
-                <Mail size={18} className="text-accent shrink-0" />
-                <a href={`mailto:${settings?.contact.email || "info@martin-amaya.com"}`} className="hover:text-white transition-colors">
-                  {settings?.contact.email || "info@martin-amaya.com"}
+              <li className="flex items-center gap-3">
+                <Mail size={16} strokeWidth={1.5} className="shrink-0 text-gold" />
+                <a href={`mailto:${settings.contact.email || "info@martin-amaya.com"}`} className="link-underline break-all transition-colors hover:text-on-navy">
+                  {settings.contact.email || "info@martin-amaya.com"}
                 </a>
               </li>
             </ul>
           </div>
+        </ScrollReveal>
 
-        </div>
+        {/* Oversized wordmark */}
+        <ScrollReveal distance={24} className="mb-10 overflow-hidden border-t border-navy-line pt-10">
+          <p className="select-none font-wordmark text-[17vw] leading-[0.85] tracking-[0.04em] text-on-navy lg:text-[12rem]">
+            J.MARTIN <span className="text-gold">AMAYA</span>
+          </p>
+        </ScrollReveal>
 
         {/* Bottom Bar */}
-        <div className="pt-8 mt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6">
-          <p className="text-slate-500 text-xs font-medium text-center md:text-left order-2 md:order-1">
+        <div className="flex flex-col items-center justify-between gap-6 border-t border-navy-line pt-8 md:flex-row">
+          <p className="order-2 text-center text-xs text-on-navy-soft/70 md:order-1 md:text-left">
             &copy; {currentYear} J. Martin Amaya Inmobiliaria. Todos los derechos reservados.
           </p>
-          <div className="flex flex-wrap justify-center items-center gap-4 md:gap-6 text-xs font-medium order-1 md:order-2">
-            <Link href="/privacidad" className="text-slate-500 hover:text-white transition-colors">
+          <div className="order-1 flex flex-wrap items-center justify-center gap-6 text-xs md:order-2">
+            <Link href="/privacidad" className="link-underline text-on-navy-soft/70 transition-colors hover:text-on-navy">
               Política de Privacidad
             </Link>
-            <Link href="/terminos" className="text-slate-500 hover:text-white transition-colors">
+            <Link href="/terminos" className="link-underline text-on-navy-soft/70 transition-colors hover:text-on-navy">
               Términos de Servicio
             </Link>
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="group inline-flex items-center gap-1 text-on-navy-soft/70 transition-colors hover:text-on-navy"
+            >
+              Volver arriba
+              <ArrowUpRight size={14} strokeWidth={1.5} className="-rotate-45 transition-transform duration-300 group-hover:-translate-y-0.5" />
+            </button>
           </div>
         </div>
       </div>

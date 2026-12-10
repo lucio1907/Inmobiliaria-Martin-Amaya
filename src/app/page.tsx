@@ -5,6 +5,7 @@ import { getProperties } from "@/app/actions/properties";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import ScrollReveal from "@/components/ScrollReveal";
+import TextReveal from "@/components/motion/TextReveal";
 import AboutUs from "@/components/AboutUs";
 import ContactSection from "@/components/ContactSection";
 
@@ -14,33 +15,43 @@ export default async function Home() {
   const featuredProperties = await getProperties({ featured: true });
 
   return (
-    <div className="flex flex-col gap-12 md:gap-20">
+    <div className="flex flex-col">
       <SearchHero />
-      <section id="propiedades" className="container-custom pt-4 md:pt-10">
-        <ScrollReveal className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-10 md:mb-12">
+
+      <section id="propiedades" className="container-custom border-t border-line py-20 md:py-28">
+        <div className="mb-12 flex flex-col items-start justify-between gap-6 md:mb-16 md:flex-row md:items-end">
           <div>
-            <span className="block text-[10px] sm:text-[10px] font-black uppercase tracking-[0.4em] text-accent/60 mb-2 md:mb-3">Selección Exclusiva</span>
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-black text-white tracking-tighter leading-tight">Propiedades Destacadas</h2>
+            <TextReveal
+              as="h2"
+              text="Propiedades Destacadas"
+              className="heading-display text-4xl md:text-5xl lg:text-6xl"
+            />
           </div>
-          <Link
-            href="/propiedades"
-            className="group flex items-center gap-2 md:gap-3 text-accent font-black text-[10px] sm:text-xs uppercase tracking-[0.2em] transition-all hover:text-white mt-2 md:mt-0"
-          >
-            Ver catálogo completo
-            <ArrowRight size={18} className="transition-transform group-hover:translate-x-2 w-4 h-4 md:w-5 md:h-5" />
-          </Link>
-        </ScrollReveal>
+          <ScrollReveal delay={0.15}>
+            <Link
+              href="/propiedades"
+              className="group inline-flex items-center gap-2 text-sm text-ink transition-colors duration-300 hover:text-accent"
+            >
+              <span className="link-underline">Ver catálogo completo</span>
+              <ArrowRight
+                size={16}
+                strokeWidth={1.5}
+                className="transition-transform duration-500 ease-out-expo group-hover:translate-x-1"
+              />
+            </Link>
+          </ScrollReveal>
+        </div>
 
         {featuredProperties.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+          <div className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 md:gap-x-8 lg:grid-cols-3">
             {featuredProperties.map((property) => (
               <PropertyCard key={property.id} property={property} />
             ))}
           </div>
         ) : (
-          <div className="bg-slate-900/40 backdrop-blur-xl rounded-[2rem] md:rounded-[3rem] p-12 md:p-24 text-center border border-white/5 border-dashed">
-            <p className="text-slate-500 text-sm md:text-base font-bold uppercase tracking-widest">No hay propiedades destacadas en este momento.</p>
-          </div>
+          <ScrollReveal className="rounded-xl border border-dashed border-line-strong px-6 py-16 text-center md:py-24">
+            <p className="text-sm text-ink-soft md:text-base">No hay propiedades destacadas en este momento.</p>
+          </ScrollReveal>
         )}
       </section>
 
@@ -48,30 +59,35 @@ export default async function Home() {
 
       <AboutUs />
 
-      <section className="container-custom flex justify-center py-10 md:py-16">
-        <ScrollReveal
-          className="bg-slate-900 w-full max-w-5xl rounded-[1.5rem] md:rounded-[2.5rem] p-6 md:p-10 lg:p-16 relative overflow-hidden border border-white/5 shadow-2xl"
-          duration={1.2}
-          distance={60}
-        >
-          {/* Subtle glow inside the CTA */}
-          <div className="absolute -top-16 -right-16 w-[300px] h-[300px] md:w-[500px] md:h-[500px] bg-accent/10 rounded-full blur-[80px] md:blur-[100px] pointer-events-none" />
-
-          <div className="relative z-10 w-full max-w-2xl text-left">
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-black text-white mb-4 md:mb-6 leading-[1.1] md:leading-[1] tracking-tighter">¿Buscas vender o alquilar?</h2>
-            <p className="text-slate-400 text-sm md:text-base lg:text-lg mb-6 md:mb-8 leading-relaxed font-medium">
-              Obtén una tasación profesional y descubre cómo podemos ayudarte a encontrar al comprador ideal con nuestra estrategia de marketing premium.
-            </p>
+      {/* Call-to-action band */}
+      <section className="bg-navy text-on-navy">
+        <div className="container-custom grid grid-cols-1 items-end gap-10 py-20 md:grid-cols-12 md:py-28">
+          <div className="md:col-span-8">
+            <TextReveal
+              as="h2"
+              text="¿Buscas vender o alquilar?"
+              className="heading-display mb-6 text-4xl text-on-navy md:text-5xl lg:text-6xl"
+            />
+            <ScrollReveal delay={0.1}>
+              <p className="max-w-xl text-base leading-relaxed text-on-navy-soft md:text-lg">
+                Obtén una tasación profesional y descubre cómo podemos ayudarte a encontrar al comprador ideal con nuestra estrategia de marketing premium.
+              </p>
+            </ScrollReveal>
+          </div>
+          <ScrollReveal delay={0.2} className="md:col-span-4 md:flex md:justify-end">
             <Link
               href="/#contacto"
-              className="inline-flex items-center justify-center w-full sm:w-auto gap-3 px-6 md:px-8 py-3.5 md:py-4 bg-accent text-slate-950 font-black text-sm md:text-base rounded-xl md:rounded-2xl hover:bg-white transition-all hover:scale-105 hover:shadow-[0_0_40px_rgba(197,160,89,0.4)] active:scale-95 group"
+              className="btn-gold group w-full sm:w-auto"
             >
               Contactar ahora
-              <ArrowRight className="transition-transform group-hover:translate-x-1 w-4 h-4 md:w-5 md:h-5" />
+              <ArrowRight
+                size={16}
+                strokeWidth={1.5}
+                className="transition-transform duration-500 ease-out-expo group-hover:translate-x-1"
+              />
             </Link>
-          </div>
-          <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-slate-800/20 to-transparent pointer-events-none" />
-        </ScrollReveal>
+          </ScrollReveal>
+        </div>
       </section>
 
       <ContactSection />
