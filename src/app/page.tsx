@@ -21,9 +21,6 @@ export default async function Home() {
       <section id="propiedades" className="container-custom border-t border-line py-20 md:py-28">
         <div className="mb-12 flex flex-col items-start justify-between gap-6 md:mb-16 md:flex-row md:items-end">
           <div>
-            <ScrollReveal>
-              <span className="eyebrow mb-4 block">Selección Exclusiva</span>
-            </ScrollReveal>
             <TextReveal
               as="h2"
               text="Propiedades Destacadas"

@@ -52,13 +52,9 @@ export default function SearchHero() {
         {/* Left column: copy and search */}
         <div className="flex flex-col gap-10 lg:col-span-7">
           <div>
-            <motion.div {...riseIn(0)} className="eyebrow mb-6 inline-flex items-center gap-3 text-gold md:mb-8">
-              <span className="h-px w-8 bg-gold" />
-              Agencia Inmobiliaria Premium
-            </motion.div>
             <h1 className="heading-display mb-6 text-5xl text-on-navy md:text-7xl lg:text-[5.5rem]">
               <TextReveal text="El hogar que" immediate delay={0.1} className="block" />
-              <TextReveal text="imaginas, hoy." immediate delay={0.25} className="block italic text-gold" />
+              <TextReveal text="imaginas, hoy." immediate delay={0.25} className="block text-gold" />
             </h1>
             <motion.p
               {...riseIn(0.45)}

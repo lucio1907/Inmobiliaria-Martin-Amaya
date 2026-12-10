@@ -20,11 +20,10 @@ export default function AboutUs() {
         <div className="grid grid-cols-1 items-center gap-20 lg:grid-cols-12 lg:gap-16">
 
           <ScrollReveal className="space-y-8 lg:col-span-6">
-            <span className="eyebrow block">Trayectoria Inmobiliaria</span>
             <h2 className="heading-display text-4xl md:text-5xl lg:text-6xl">
               Construyendo <br className="hidden md:block"/>
               Confianza de <br className="hidden md:block"/>
-              <span className="italic text-accent">
+              <span className="text-accent">
                 Generación en Generación
               </span>
             </h2>
