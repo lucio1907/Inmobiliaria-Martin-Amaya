@@ -135,9 +135,35 @@ export async function deleteProperty(id: string) {
     // 2. Delete images from Cloudinary if they exist
     if (data?.public_ids && data.public_ids.length > 0) {
       const { deleteCloudinaryImage } = await import('./cloudinary');
-      await Promise.all(
+      const results = await Promise.all(
         data.public_ids.map(publicId => deleteCloudinaryImage(publicId))
       );
+
+      // If any image could not be deleted, keep the property so no image is left orphaned without a record.
+      const failedIndexes = results.flatMap((result, i) => (result.success ? [] : [i]));
+      if (failedIndexes.length > 0) {
+        // Drop the images that were deleted, so the property never points to missing pictures
+        // and a retry only needs to delete the remaining ones.
+        if (failedIndexes.length < data.public_ids.length) {
+          const keptImages = failedIndexes.map(i => data.images?.[i]).filter((url): url is string => Boolean(url));
+          // Legacy documents may hold image URLs without a Cloudinary id: those were not touched, keep them
+          const untrackedImages = (data.images ?? []).slice(data.public_ids.length);
+          await adminDb.collection(COLLECTION_NAME).doc(id).update({
+            public_ids: failedIndexes.map(i => data.public_ids[i]),
+            images: [...keptImages, ...untrackedImages],
+          });
+          revalidatePath('/');
+          revalidatePath('/propiedades');
+          revalidatePath(`/propiedades/${data.slug || id}`);
+          revalidatePath('/admin');
+        }
+        return {
+          success: false,
+          reason: 'image-delete-failed' as const,
+          failedImages: failedIndexes.length,
+          error: 'Some images could not be deleted from Cloudinary; the property was kept',
+        };
+      }
     }
 
     // 3. Delete from Firestore
@@ -145,6 +171,7 @@ export async function deleteProperty(id: string) {
     
     revalidatePath('/');
     revalidatePath('/propiedades');
+    revalidatePath(`/propiedades/${data?.slug || id}`);
     revalidatePath('/admin');
     return { success: true };
   } catch (error) {

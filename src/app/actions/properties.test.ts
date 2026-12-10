@@ -452,13 +452,97 @@ describe('deleteProperty', () => {
     expect(db.state.remove.mock.calls).toEqual([[missingId], [legacy.id]])
   })
 
-  it('refreshes the home, listing and admin pages after deleting', async () => {
+  describe('when Cloudinary cannot delete some images', () => {
+    /** Makes Cloudinary fail for the given public ids and succeed for the rest. */
+    const failCloudinaryFor = (failing: string[]) =>
+      deleteCloudinaryImage.mockImplementation(async (publicId: string) => {
+        db.state.events.push(`cloudinary:destroy:${publicId}`)
+        return failing.includes(publicId) ? { success: false, error: 'Failed to delete image' } : { success: true }
+      })
+
+    const withImages = (count: number) => {
+      const publicIds = Array.from({ length: count }, (_, i) => `inmobiliaria/${buildProperty().id}-${i}`)
+      return buildProperty({
+        public_ids: publicIds,
+        images: publicIds.map((publicId) => `https://res.cloudinary.com/demo/image/upload/${publicId}.jpg`),
+      })
+    }
+
+    it('keeps the property and reports how many images failed', async () => {
+      const property = withImages(3)
+      const failing = [property.public_ids[1]]
+      failCloudinaryFor(failing)
+      db.state.docs.set(property.id, stored(property).data)
+
+      const result = await deleteProperty(property.id)
+
+      expect(result).toMatchObject({ success: false, reason: 'image-delete-failed', failedImages: failing.length })
+      expect(db.state.remove).not.toHaveBeenCalled()
+    })
+
+    it('removes the images that were deleted so the property shows no broken pictures', async () => {
+      const property = withImages(3)
+      const failing = [property.public_ids[0], property.public_ids[2]]
+      failCloudinaryFor(failing)
+      db.state.docs.set(property.id, stored(property).data)
+
+      await deleteProperty(property.id)
+
+      const remainingIndexes = property.public_ids.flatMap((publicId, i) => (failing.includes(publicId) ? [i] : []))
+      expect(db.state.update).toHaveBeenCalledWith(property.id, {
+        public_ids: remainingIndexes.map((i) => property.public_ids[i]),
+        images: remainingIndexes.map((i) => property.images[i]),
+      })
+      expect(revalidatePath).toHaveBeenCalled()
+    })
+
+    it('keeps legacy image URLs that have no Cloudinary id when removing the deleted ones', async () => {
+      const property = withImages(2)
+      const legacyUrl = `https://res.cloudinary.com/demo/image/upload/legacy-${property.id}.jpg`
+      const legacy = { ...property, images: [...property.images, legacyUrl] }
+      failCloudinaryFor([property.public_ids[1]])
+      db.state.docs.set(property.id, stored(legacy).data)
+
+      await deleteProperty(property.id)
+
+      expect(db.state.update).toHaveBeenCalledWith(property.id, {
+        public_ids: [property.public_ids[1]],
+        images: [property.images[1], legacyUrl],
+      })
+    })
+
+    it('refreshes the property page when some of its images were removed', async () => {
+      const property = withImages(2)
+      failCloudinaryFor([property.public_ids[0]])
+      db.state.docs.set(property.id, stored(property).data)
+
+      await deleteProperty(property.id)
+
+      expect(revalidatePath.mock.calls.map(([path]) => path)).toContain(`/propiedades/${property.slug}`)
+    })
+
+    it('leaves the property untouched when no image could be deleted', async () => {
+      const property = withImages(2)
+      failCloudinaryFor(property.public_ids)
+      db.state.docs.set(property.id, stored(property).data)
+
+      const result = await deleteProperty(property.id)
+
+      expect(result).toMatchObject({ success: false, failedImages: property.public_ids.length })
+      expect(db.state.update).not.toHaveBeenCalled()
+      expect(db.state.remove).not.toHaveBeenCalled()
+    })
+  })
+
+  it('refreshes the home, listing, admin and the deleted property page after deleting', async () => {
     const property = buildProperty()
     db.state.docs.set(property.id, stored(property).data)
 
     await deleteProperty(property.id)
 
-    expect(revalidatePath.mock.calls.map(([path]) => path).sort()).toEqual(['/', '/admin', '/propiedades'])
+    expect(revalidatePath.mock.calls.map(([path]) => path).sort()).toEqual(
+      ['/', '/admin', '/propiedades', `/propiedades/${property.slug}`].sort(),
+    )
   })
 
   it('reports failure without refreshing any page when the Firestore delete fails', async () => {
