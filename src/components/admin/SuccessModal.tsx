@@ -2,6 +2,7 @@
 
 import { motion, AnimatePresence } from 'framer-motion'
 import { CheckCircle2, X } from 'lucide-react'
+import { EASE_OUT_EXPO } from '@/components/ScrollReveal'
 
 interface SuccessModalProps {
   isOpen: boolean
@@ -20,46 +21,45 @@ export default function SuccessModal({ isOpen, onClose, title, message }: Succes
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.4, ease: EASE_OUT_EXPO }}
             onClick={onClose}
-            className="absolute inset-0 bg-slate-950/80 backdrop-blur-md"
+            className="absolute inset-0 bg-ink/40"
           />
 
           {/* Modal Container */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.9, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.9, y: 20 }}
-            className="relative w-full max-w-md bg-slate-900 border border-white/10 rounded-[2.5rem] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.5)] overflow-hidden"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
+            className="relative w-full max-w-md card overflow-hidden"
           >
-            {/* Background Flair */}
-            <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full blur-[40px] -z-10" />
-            
-            <div className="p-8 md:p-10">
+            <div className="p-7 md:p-8">
               <div className="flex justify-between items-start mb-6">
-                <div className="w-14 h-14 bg-emerald-500/10 rounded-2xl flex items-center justify-center border border-emerald-500/20">
-                  <CheckCircle2 className="text-emerald-500" size={28} />
+                <div className="w-11 h-11 bg-accent-soft rounded-lg flex items-center justify-center">
+                  <CheckCircle2 className="text-accent" size={20} strokeWidth={1.5} />
                 </div>
-                <button 
+                <button
                   onClick={onClose}
-                  className="p-2 text-slate-500 hover:text-white hover:bg-white/5 rounded-xl transition-all"
+                  className="p-2 text-ink-faint hover:text-ink hover:bg-muted rounded-lg transition-colors"
                 >
-                  <X size={20} />
+                  <X size={18} strokeWidth={1.5} />
                 </button>
               </div>
 
-              <div className="space-y-4 mb-10 text-left">
-                <h3 className="text-2xl font-black text-white leading-tight tracking-tight">
+              <div className="space-y-3 mb-8 text-left">
+                <h3 className="heading-display text-3xl">
                   {title}
                 </h3>
-                <p className="text-slate-400 font-medium leading-relaxed">
+                <p className="text-sm text-ink-soft leading-relaxed">
                   {message}
                 </p>
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-4">
+              <div className="flex flex-col sm:flex-row gap-3">
                 <button
                   onClick={onClose}
-                  className="flex-1 px-8 py-4 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-2xl shadow-lg shadow-emerald-600/20 transition-all hover:scale-[1.02] active:scale-[0.98] text-center"
+                  className="btn-accent flex-1"
                 >
                   Entendido
                 </button>

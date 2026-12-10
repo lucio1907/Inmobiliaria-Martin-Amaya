@@ -18,9 +18,9 @@ export default async function EditPropertyPage({ params }: { params: Promise<{ i
 
   return (
     <div className="max-w-4xl mx-auto">
-      <div className="mb-8 lg:mb-12">
-        <h1 className="text-3xl md:text-5xl font-black text-white mb-2 tracking-tight">Editar Propiedad</h1>
-        <p className="text-slate-400 font-medium text-base md:text-lg">Modifica los datos de la propiedad seleccionada.</p>
+      <div className="mb-10 pb-8 border-b border-line">
+        <h1 className="heading-display text-4xl md:text-5xl mb-3">Editar Propiedad</h1>
+        <p className="text-ink-soft">Modifica los datos de la propiedad seleccionada.</p>
       </div>
       <PropertyForm initialData={property} isEditing />
     </div>

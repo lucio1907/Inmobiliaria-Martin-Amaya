@@ -2,6 +2,7 @@
 
 import { motion, AnimatePresence } from 'framer-motion'
 import { AlertTriangle, X } from 'lucide-react'
+import { EASE_OUT_EXPO } from '@/components/ScrollReveal'
 
 interface DeleteModalProps {
   isOpen: boolean
@@ -20,46 +21,45 @@ export default function DeleteModal({ isOpen, onClose, onConfirm, title }: Delet
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.4, ease: EASE_OUT_EXPO }}
             onClick={onClose}
-            className="absolute inset-0 bg-slate-950/80 backdrop-blur-md"
+            className="absolute inset-0 bg-ink/40"
           />
 
           {/* Modal Container */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.9, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.9, y: 20 }}
-            className="relative w-full max-w-md bg-slate-900 border border-white/10 rounded-[2.5rem] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.5)] overflow-hidden"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
+            className="relative w-full max-w-md card overflow-hidden"
           >
-            {/* Background Flair */}
-            <div className="absolute top-0 right-0 w-32 h-32 bg-red-500/10 rounded-full blur-[40px] -z-10" />
-            
-            <div className="p-8 md:p-10">
+            <div className="p-7 md:p-8">
               <div className="flex justify-between items-start mb-6">
-                <div className="w-14 h-14 bg-red-500/10 rounded-2xl flex items-center justify-center border border-red-500/20">
-                  <AlertTriangle className="text-red-500" size={28} />
+                <div className="w-11 h-11 bg-danger-soft rounded-lg flex items-center justify-center">
+                  <AlertTriangle className="text-danger" size={20} strokeWidth={1.5} />
                 </div>
-                <button 
+                <button
                   onClick={onClose}
-                  className="p-2 text-slate-500 hover:text-white hover:bg-white/5 rounded-xl transition-all"
+                  className="p-2 text-ink-faint hover:text-ink hover:bg-muted rounded-lg transition-colors"
                 >
-                  <X size={20} />
+                  <X size={18} strokeWidth={1.5} />
                 </button>
               </div>
 
-              <div className="space-y-4 mb-10">
-                <h3 className="text-2xl font-black text-white leading-tight tracking-tight">
+              <div className="space-y-3 mb-8">
+                <h3 className="heading-display text-3xl">
                   ¿Eliminar propiedad?
                 </h3>
-                <p className="text-slate-400 font-medium leading-relaxed">
-                  Estás a punto de eliminar <span className="text-white font-bold">{title}</span>. Esta acción no se puede deshacer y borrará también todas las imágenes asociadas.
+                <p className="text-sm text-ink-soft leading-relaxed">
+                  Estás a punto de eliminar <span className="text-ink font-medium">{title}</span>. Esta acción no se puede deshacer y borrará también todas las imágenes asociadas.
                 </p>
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-4">
+              <div className="flex flex-col sm:flex-row gap-3">
                 <button
                   onClick={onClose}
-                  className="flex-1 px-8 py-4 bg-white/5 text-slate-300 font-bold rounded-2xl hover:bg-white/10 hover:text-white transition-all text-center"
+                  className="btn-secondary flex-1"
                 >
                   Cancelar
                 </button>
@@ -68,7 +68,7 @@ export default function DeleteModal({ isOpen, onClose, onConfirm, title }: Delet
                     onConfirm()
                     onClose()
                   }}
-                  className="flex-1 px-8 py-4 bg-red-600 hover:bg-red-500 text-white font-black rounded-2xl shadow-lg shadow-red-600/20 transition-all hover:scale-[1.02] active:scale-[0.98] text-center"
+                  className="btn-danger flex-1"
                 >
                   Confirmar Borrado
                 </button>
