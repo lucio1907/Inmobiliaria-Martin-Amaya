@@ -49,7 +49,7 @@ export default function AboutUs() {
 
           <div className="relative mx-auto w-full max-w-sm md:max-w-md lg:col-span-5 lg:col-start-8 lg:max-w-full">
             <ImageReveal className="group relative aspect-square rounded-xl border border-navy-line bg-navy md:aspect-[4/5]">
-              <div className="flex h-full w-full flex-col items-center justify-center p-8 text-center md:p-12">
+              <div className="flex h-full w-full flex-col items-center justify-start p-8 pt-16 text-center md:justify-center md:p-12">
                 {/* Brand lockup: the house draws itself, then the name slides in beside it */}
                 <div className="flex items-center gap-4">
                   <LogoMark animated strokeWidth={4} className="h-16 w-auto shrink-0 text-gold md:h-20" />
