@@ -40,10 +40,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     return () => { document.body.style.overflow = 'unset' }
   }, [sidebarOpen])
 
-  // Cierra el sidebar al cambiar de ruta en móviles
-  useEffect(() => {
+  // Close the mobile sidebar when the route changes (state adjusted during render, no effect needed)
+  const [lastPathname, setLastPathname] = useState(pathname)
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname)
     setSidebarOpen(false)
-  }, [pathname])
+  }
 
   if (loading) return (
     <div className="min-h-screen bg-canvas flex justify-center items-center w-full">

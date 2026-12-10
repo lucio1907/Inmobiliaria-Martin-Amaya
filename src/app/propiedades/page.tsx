@@ -1,6 +1,5 @@
 import { getProperties } from "@/app/actions/properties";
 import PropertyCard from "@/components/PropertyCard";
-import SearchHero from "@/components/SearchHero";
 import { SkeletonGrid } from "@/components/SkeletonLoader";
 import ScrollReveal from "@/components/ScrollReveal";
 import TextReveal from "@/components/motion/TextReveal";
@@ -13,8 +12,10 @@ export const metadata = {
 
 export const revalidate = 3600; // revalidate at most every hour
 
-async function PropertiesList({ searchParams }: { searchParams: any }) {
-  const params = await searchParams;
+type CatalogSearchParams = Partial<Record<'type' | 'operation' | 'location' | 'q' | 'minPrice' | 'maxPrice', string>>;
+
+async function PropertiesList({ searchParams }: { searchParams: CatalogSearchParams }) {
+  const params = searchParams;
   const properties = await getProperties({
     type: params.type,
     operation: params.operation,
@@ -42,7 +43,7 @@ async function PropertiesList({ searchParams }: { searchParams: any }) {
   );
 }
 
-export default async function PropertiesPage({ searchParams }: { searchParams: Promise<any> }) {
+export default async function PropertiesPage({ searchParams }: { searchParams: Promise<CatalogSearchParams> }) {
   const params = await searchParams;
   return (
     <div className="flex flex-col pb-20">

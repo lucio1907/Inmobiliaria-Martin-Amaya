@@ -51,5 +51,6 @@ export interface Property {
   public_ids: string[]; // Para borrar assets
   status: 'available' | 'sold' | 'archived';
   featured: boolean;
-  createdAt: any;
+  /** ISO 8601 date string (Firestore timestamps are serialized when read). */
+  createdAt: string;
 }

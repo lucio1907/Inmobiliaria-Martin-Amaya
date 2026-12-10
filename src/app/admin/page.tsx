@@ -5,6 +5,7 @@ import { getProperties, deleteProperty } from '@/app/actions/properties'
 import { Property } from '@/types/property'
 import { Plus, Pencil, Trash2, ExternalLink, Star } from 'lucide-react'
 import Link from 'next/link'
+import { CldImage } from 'next-cloudinary'
 import { motion } from 'framer-motion'
 import DeleteModal from '@/components/admin/DeleteModal'
 import { EASE_OUT_EXPO } from '@/components/ScrollReveal'
@@ -18,15 +19,22 @@ export default function AdminDashboard() {
     propertyTitle: ''
   })
 
-  useEffect(() => {
-    fetchProperties()
-  }, [])
-
   const fetchProperties = async () => {
     const data = await getProperties()
     setProperties(data)
     setLoading(false)
   }
+
+  // Initial load; ignore the response if the page unmounted before it arrived
+  useEffect(() => {
+    let ignore = false
+    getProperties().then((data) => {
+      if (ignore) return
+      setProperties(data)
+      setLoading(false)
+    })
+    return () => { ignore = true }
+  }, [])
 
   const handleDelete = async (id: string, title: string) => {
     setDeleteModal({
@@ -102,7 +110,15 @@ export default function AdminDashboard() {
                     <div className="flex items-center gap-4">
                       <div className="relative w-20 h-14 rounded-lg overflow-hidden bg-muted shrink-0">
                         {p.images?.[0] ? (
-                          <img src={p.images[0]} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out-expo" alt="" />
+                          <CldImage
+                            src={p.images[0]}
+                            alt=""
+                            width={160}
+                            height={112}
+                            crop="fill"
+                            gravity="auto"
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out-expo"
+                          />
                         ) : (
                           <div className="w-full h-full bg-muted flex items-center justify-center text-[10px] text-ink-faint">No Img</div>
                         )}

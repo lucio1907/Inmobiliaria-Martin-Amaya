@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Property } from '@/types/property'
 import { createProperty, updateProperty } from '@/app/actions/properties'
 import { deleteCloudinaryImage } from '@/app/actions/cloudinary'
-import { CldUploadWidget, CldImage } from 'next-cloudinary'
+import { CldUploadWidget, CldImage, type CloudinaryUploadWidgetResults } from 'next-cloudinary'
 import { Trash2, Image as ImageIcon, Loader2, Check } from 'lucide-react'
 import Select, { SelectOption } from '@/components/ui/Select'
 import {
@@ -531,11 +531,13 @@ export default function PropertyForm({ initialData, isEditing = false }: { initi
               
               <CldUploadWidget 
                 uploadPreset={process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET}
-                onSuccess={(result: any) => {
+                onSuccess={(result: CloudinaryUploadWidgetResults) => {
+                  const info = result.info
+                  if (!info || typeof info === 'string') return
                   setFormData(prev => ({
                     ...prev,
-                    images: [...prev.images, result.info.secure_url],
-                    public_ids: [...prev.public_ids, result.info.public_id]
+                    images: [...prev.images, info.secure_url],
+                    public_ids: [...prev.public_ids, info.public_id]
                   }))
                 }}
               >

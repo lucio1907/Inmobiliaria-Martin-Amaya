@@ -1,5 +1,6 @@
 'use server'
 
+import type { Query, QueryDocumentSnapshot } from 'firebase-admin/firestore'
 import { adminDb } from '@/lib/firebase-admin'
 import { Property } from '@/types/property'
 import { revalidatePath } from 'next/cache'
@@ -16,7 +17,7 @@ export async function getProperties(filters?: Partial<{
   featured: boolean;
 }>) {
   try {
-    let query: any = adminDb.collection(COLLECTION_NAME);
+    let query: Query = adminDb.collection(COLLECTION_NAME);
 
     if (filters?.type && filters.type !== 'all') {
       query = query.where('type', '==', filters.type);
@@ -40,7 +41,7 @@ export async function getProperties(filters?: Partial<{
     }
 
     const snapshot = await query.get();
-    let properties = snapshot.docs.map((doc: any) => {
+    let properties = snapshot.docs.map((doc: QueryDocumentSnapshot) => {
       const data = doc.data();
       return {
         id: doc.id,
