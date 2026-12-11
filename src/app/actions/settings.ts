@@ -19,10 +19,11 @@ const DEFAULT_SETTINGS: SiteSettings = {
     schedule: 'Lunes a Viernes: 9:00 a 18:00 hs'
   },
   social: {
-    instagram: 'https://instagram.com',
-    facebook: 'https://facebook.com',
-    linkedin: 'https://linkedin.com',
-    tiktok: 'https://tiktok.com'
+    // Empty until the admin loads the agency's profiles; the footer hides empty networks
+    instagram: '',
+    facebook: '',
+    linkedin: '',
+    tiktok: ''
   },
   about: {
     summary: 'Tu Inmobiliaria de Confianza M.P. N° 4022. Ofrecemos un servicio personalizado.',

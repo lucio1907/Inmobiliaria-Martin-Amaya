@@ -75,9 +75,18 @@ describe('getSettings', () => {
     const defaults = await getSettings()
 
     expect(shapeOf(defaults)).toEqual(shapeOf(buildSettings()))
-    for (const value of leaves(defaults)) {
+    // Social profiles are the exception: they start empty (see the next test)
+    for (const value of leaves({ ...defaults, social: {} })) {
       expect(typeof value).toBe('string')
       expect(String(value).trim()).not.toBe('')
+    }
+  })
+
+  it('leaves every social profile empty by default, so no placeholder network is linked', async () => {
+    const { social } = await getSettings()
+
+    for (const value of Object.values(social)) {
+      expect(value).toBe('')
     }
   })
 
