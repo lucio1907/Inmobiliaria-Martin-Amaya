@@ -136,7 +136,7 @@ export default function Footer() {
 
         {/* Oversized wordmark */}
         <ScrollReveal distance={24} className="mb-10 overflow-hidden border-t border-navy-line pt-10">
-          <p className="select-none font-wordmark text-[17vw] leading-[0.85] tracking-[0.04em] text-on-navy lg:text-[12rem]">
+          <p className="select-none text-center font-wordmark text-[17vw] leading-[0.85] md:text-left tracking-[0.04em] text-on-navy lg:text-[12rem]">
             J.MARTIN <span className="text-gold">AMAYA</span>
           </p>
         </ScrollReveal>
