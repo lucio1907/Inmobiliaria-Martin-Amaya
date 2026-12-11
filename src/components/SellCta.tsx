@@ -17,7 +17,7 @@ export default function SellCta() {
           />
           <ScrollReveal delay={0.1}>
             <p className="max-w-xl text-base leading-relaxed text-on-navy-soft md:text-lg">
-              Obtén una tasación profesional y descubre cómo podemos ayudarte a encontrar al comprador ideal con nuestra estrategia de marketing premium.
+              Obtén una tasación profesional y descubre cómo podemos ayudarte a encontrar al comprador ideal con nuestra estrategia de marketing.
             </p>
           </ScrollReveal>
         </div>

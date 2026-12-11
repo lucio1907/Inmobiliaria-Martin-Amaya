@@ -25,7 +25,7 @@ const DEFAULT_SETTINGS: SiteSettings = {
     tiktok: 'https://tiktok.com'
   },
   about: {
-    summary: 'Tu Inmobiliaria de Confianza M.P. N° 4022. Ofrecemos un servicio premium y personalizado.',
+    summary: 'Tu Inmobiliaria de Confianza M.P. N° 4022. Ofrecemos un servicio personalizado.',
     professional_title: 'M.P. N° 4022'
   }
 }

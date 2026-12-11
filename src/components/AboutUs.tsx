@@ -27,14 +27,14 @@ export default function AboutUs() {
             </h2>
 
             <p className="max-w-xl text-base leading-relaxed text-ink-soft md:text-lg">
-              {settings.about.summary || `En J. Martin Amaya Inmobiliaria, no solo vendemos propiedades; <strong className="text-white">construimos relaciones a largo plazo</strong>. Nuestro equipo de profesionales altamente cualificados (${settings.about.professional_title || "M.P. N° 4022"}) se dedica a ofrecer un servicio premium y personalizado, guiándote en cada paso de tu inversión inmobiliaria.`}
+              {settings.about.summary || `En J. Martin Amaya Inmobiliaria, no solo vendemos propiedades; <strong className="text-white">construimos relaciones a largo plazo</strong>. Nuestro equipo de profesionales altamente cualificados (${settings.about.professional_title || "M.P. N° 4022"}) se dedica a ofrecer un servicio personalizado, guiándote en cada paso de tu inversión inmobiliaria.`}
             </p>
 
             <div className="grid grid-cols-1 gap-8 border-t border-line pt-8 sm:grid-cols-2">
               <div className="space-y-2">
                 <Building2 size={18} strokeWidth={1.5} className="mb-4 text-accent" />
                 <h4 className="text-sm font-medium text-ink md:text-base">Experiencia</h4>
-                <p className="text-sm leading-relaxed text-ink-soft">Conocimiento profundo del mercado local premium.</p>
+                <p className="text-sm leading-relaxed text-ink-soft">Conocimiento profundo del mercado local.</p>
               </div>
               <div className="space-y-2">
                 <Star size={18} strokeWidth={1.5} className="mb-4 text-accent" />
