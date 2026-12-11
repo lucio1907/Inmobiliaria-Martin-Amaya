@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { siteMetadata } from "@/lib/site-metadata";
 import localFont from "next/font/local";
 import "./globals.css";
 import NavigationWrapper from "@/components/NavigationWrapper";
@@ -34,10 +35,7 @@ const bebasNeue = localFont({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "Amaya | Propiedades de Lujo",
-  description: "Encuentra tu próximo hogar con la mejor experiencia inmobiliaria.",
-};
+export const metadata: Metadata = siteMetadata;
 
 export default async function RootLayout({
   children,
