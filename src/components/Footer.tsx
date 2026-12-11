@@ -49,7 +49,7 @@ export default function Footer() {
               <Logo tone="dark" />
             </Link>
             <p className="max-w-sm text-sm leading-relaxed">
-              {settings.about.summary || "Tu Inmobiliaria de Confianza M.P. N° 4022. Ofrecemos un servicio premium y personalizado para encontrar la propiedad de tus sueños."}
+              {settings.about.summary || "Tu Inmobiliaria de Confianza M.P. N° 4022. Ofrecemos un servicio personalizado para encontrar la propiedad de tus sueños."}
             </p>
             <div className="flex items-center gap-2">
               {socialLinks.map(({ label, href, icon: Icon }) => (

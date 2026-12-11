@@ -242,7 +242,7 @@ Hola! Me interesa obtener más información sobre esta propiedad. ¿Podrían bri
                 </li>
                 <li className="flex items-center gap-3 py-3 text-sm text-ink-soft">
                   <CheckCircle2 size={16} strokeWidth={1.5} className="shrink-0 text-accent" />
-                  <span>Asesoramiento premium en todo momento</span>
+                  <span>Asesoramiento profesional en todo momento</span>
                 </li>
               </ul>
 
