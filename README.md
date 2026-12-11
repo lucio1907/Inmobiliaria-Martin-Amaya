@@ -20,6 +20,18 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Demo properties
+
+Load sample listings located in Baradero, with photos uploaded to Cloudinary, to try the site with realistic data:
+
+```bash
+npm run demo:seed        # 12 properties
+npm run demo:seed -- 20  # any amount from 1 to 50
+npm run demo:remove      # deletes every demo property and its photos
+```
+
+Both commands read `.env.local` and write to the configured Firestore and Cloudinary accounts, so demo listings are public while they exist. They are stored with `demo: true` and their photos are tagged `demo-seed`; `demo:remove` only touches those, never real properties.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

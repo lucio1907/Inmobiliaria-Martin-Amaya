@@ -9,7 +9,9 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "demo:seed": "node --env-file=.env.local scripts/seed-demo-properties.ts",
+    "demo:remove": "node --env-file=.env.local scripts/remove-demo-properties.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
