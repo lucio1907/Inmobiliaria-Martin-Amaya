@@ -4,7 +4,10 @@ import { useSettings } from '@/components/SettingsProvider'
 import { motion } from 'framer-motion'
 import { Building2, Star } from 'lucide-react'
 import ScrollReveal, { EASE_OUT_EXPO } from './ScrollReveal'
-import ImageReveal from './motion/ImageReveal'
+import ImageReveal, { DEFAULT_REVEAL_DURATION } from './motion/ImageReveal'
+
+// The brand box opens more slowly than regular media so the house can be seen drawing itself
+const BRAND_BOX_REVEAL_DURATION = DEFAULT_REVEAL_DURATION * 1.75
 import LogoMark from './LogoMark'
 
 export default function AboutUs() {
@@ -24,14 +27,14 @@ export default function AboutUs() {
             </h2>
 
             <p className="max-w-xl text-base leading-relaxed text-ink-soft md:text-lg">
-              {settings.about.summary || `En J. Martin Amaya Inmobiliaria, no solo vendemos propiedades; <strong className="text-white">construimos relaciones a largo plazo</strong>. Nuestro equipo de profesionales altamente cualificados (${settings.about.professional_title || "M.P. N° 4022"}) se dedica a ofrecer un servicio premium y personalizado, guiándote en cada paso de tu inversión inmobiliaria.`}
+              {settings.about.summary || `En J. Martin Amaya Inmobiliaria, no solo vendemos propiedades; <strong className="text-white">construimos relaciones a largo plazo</strong>. Nuestro equipo de profesionales altamente cualificados (${settings.about.professional_title || "M.P. N° 4022"}) se dedica a ofrecer un servicio personalizado, guiándote en cada paso de tu inversión inmobiliaria.`}
             </p>
 
             <div className="grid grid-cols-1 gap-8 border-t border-line pt-8 sm:grid-cols-2">
               <div className="space-y-2">
                 <Building2 size={18} strokeWidth={1.5} className="mb-4 text-accent" />
                 <h4 className="text-sm font-medium text-ink md:text-base">Experiencia</h4>
-                <p className="text-sm leading-relaxed text-ink-soft">Conocimiento profundo del mercado local premium.</p>
+                <p className="text-sm leading-relaxed text-ink-soft">Conocimiento profundo del mercado local.</p>
               </div>
               <div className="space-y-2">
                 <Star size={18} strokeWidth={1.5} className="mb-4 text-accent" />
@@ -42,7 +45,7 @@ export default function AboutUs() {
           </ScrollReveal>
 
           <div className="relative mx-auto w-full max-w-sm md:max-w-md lg:col-span-5 lg:col-start-8 lg:max-w-full">
-            <ImageReveal className="group relative aspect-square rounded-xl border border-navy-line bg-navy md:aspect-[4/5]">
+            <ImageReveal duration={BRAND_BOX_REVEAL_DURATION} className="group relative aspect-square rounded-xl border border-navy-line bg-navy md:aspect-[4/5]">
               <div className="flex h-full w-full flex-col items-center justify-start p-8 pt-16 text-center md:justify-center md:p-12">
                 {/* Brand lockup: the house draws itself, then the name slides in beside it */}
                 <div className="flex items-center gap-4">

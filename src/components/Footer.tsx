@@ -2,9 +2,11 @@
 
 import { useSettings } from '@/components/SettingsProvider'
 import Link from "next/link"
-import { Facebook, Instagram, Linkedin, Mail, MapPin, Phone, Music, ArrowUpRight } from "lucide-react"
+import { Facebook, Instagram, Linkedin, Mail, MapPin, Phone, ArrowUpRight } from "lucide-react"
 import Logo from '@/components/Logo'
 import ScrollReveal from '@/components/ScrollReveal'
+import TikTokIcon from '@/components/icons/TikTokIcon'
+import { isProfileUrl } from '@/lib/social'
 import { useScroll } from "@/hooks/useScroll"
 
 const navigationLinks = [
@@ -27,12 +29,13 @@ export default function Footer() {
   const { handleScrollToSection } = useScroll();
   const settings = useSettings()
 
+  // Only networks the admin configured with a real profile get an icon
   const socialLinks = [
-    { label: 'Instagram', href: settings.social.instagram || "https://instagram.com", icon: Instagram },
-    { label: 'Facebook', href: settings.social.facebook || "https://facebook.com", icon: Facebook },
-    { label: 'TikTok', href: settings.social.tiktok || "https://tiktok.com", icon: Music },
-    { label: 'LinkedIn', href: settings.social.linkedin || "https://linkedin.com", icon: Linkedin },
-  ]
+    { label: 'Instagram', href: settings.social.instagram, icon: <Instagram size={16} strokeWidth={1.5} /> },
+    { label: 'Facebook', href: settings.social.facebook, icon: <Facebook size={16} strokeWidth={1.5} /> },
+    { label: 'TikTok', href: settings.social.tiktok, icon: <TikTokIcon size={15} /> },
+    { label: 'LinkedIn', href: settings.social.linkedin, icon: <Linkedin size={16} strokeWidth={1.5} /> },
+  ].filter(({ href }) => isProfileUrl(href))
 
   return (
     <footer className="mt-24 bg-navy pt-20 pb-10 text-on-navy-soft md:mt-32">
@@ -49,22 +52,24 @@ export default function Footer() {
               <Logo tone="dark" />
             </Link>
             <p className="max-w-sm text-sm leading-relaxed">
-              {settings.about.summary || "Tu Inmobiliaria de Confianza M.P. N° 4022. Ofrecemos un servicio premium y personalizado para encontrar la propiedad de tus sueños."}
+              {settings.about.summary || "Tu Inmobiliaria de Confianza M.P. N° 4022. Ofrecemos un servicio personalizado para encontrar la propiedad de tus sueños."}
             </p>
-            <div className="flex items-center gap-2">
-              {socialLinks.map(({ label, href, icon: Icon }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-navy-line text-on-navy-soft transition-all duration-300 hover:-translate-y-0.5 hover:border-gold hover:text-gold"
-                >
-                  <Icon size={16} strokeWidth={1.5} />
-                </a>
-              ))}
-            </div>
+            {socialLinks.length > 0 && (
+              <div className="flex items-center gap-2">
+                {socialLinks.map(({ label, href, icon }) => (
+                  <a
+                    key={label}
+                    href={href.trim()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-navy-line text-on-navy-soft transition-all duration-300 hover:-translate-y-0.5 hover:border-gold hover:text-gold"
+                  >
+                    {icon}
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Quick Links Column */}
