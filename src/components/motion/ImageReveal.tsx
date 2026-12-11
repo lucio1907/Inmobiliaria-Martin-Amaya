@@ -8,9 +8,16 @@ interface ImageRevealProps {
   children: ReactNode
   className?: string
   delay?: number
+  /** Seconds the curtain takes to open. The content's settle-in zoom scales along with it. */
+  duration?: number
   /** Animate on mount instead of when scrolled into view. */
   immediate?: boolean
 }
+
+export const DEFAULT_REVEAL_DURATION = 1.2
+
+// The zoom outlasts the curtain slightly so the content is still settling as the frame opens
+const ZOOM_TO_CURTAIN_RATIO = 4 / 3
 
 const clipVariants = {
   hidden: { clipPath: 'inset(100% 0% 0% 0%)' },
@@ -30,6 +37,7 @@ export default function ImageReveal({
   children,
   className = '',
   delay = 0,
+  duration = DEFAULT_REVEAL_DURATION,
   immediate = false,
 }: ImageRevealProps) {
   // In immediate mode the curtain drives itself; otherwise it follows the observer wrapper
@@ -37,13 +45,14 @@ export default function ImageReveal({
     <motion.div
       {...(immediate ? { initial: 'hidden', animate: 'visible' } : {})}
       variants={clipVariants}
-      transition={{ duration: 1.2, delay, ease: EASE_OUT_EXPO }}
+      transition={{ duration, delay, ease: EASE_OUT_EXPO }}
+      data-reveal-duration={duration}
       className={`overflow-hidden ${className}`}
     >
       <motion.div
         className="h-full w-full"
         variants={zoomVariants}
-        transition={{ duration: 1.6, delay, ease: EASE_OUT_EXPO }}
+        transition={{ duration: duration * ZOOM_TO_CURTAIN_RATIO, delay, ease: EASE_OUT_EXPO }}
       >
         {children}
       </motion.div>

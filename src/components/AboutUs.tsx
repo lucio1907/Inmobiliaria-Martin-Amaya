@@ -4,7 +4,10 @@ import { useSettings } from '@/components/SettingsProvider'
 import { motion } from 'framer-motion'
 import { Building2, Star } from 'lucide-react'
 import ScrollReveal, { EASE_OUT_EXPO } from './ScrollReveal'
-import ImageReveal from './motion/ImageReveal'
+import ImageReveal, { DEFAULT_REVEAL_DURATION } from './motion/ImageReveal'
+
+// The brand box opens more slowly than regular media so the house can be seen drawing itself
+const BRAND_BOX_REVEAL_DURATION = DEFAULT_REVEAL_DURATION * 1.75
 import LogoMark from './LogoMark'
 
 export default function AboutUs() {
@@ -42,7 +45,7 @@ export default function AboutUs() {
           </ScrollReveal>
 
           <div className="relative mx-auto w-full max-w-sm md:max-w-md lg:col-span-5 lg:col-start-8 lg:max-w-full">
-            <ImageReveal className="group relative aspect-square rounded-xl border border-navy-line bg-navy md:aspect-[4/5]">
+            <ImageReveal duration={BRAND_BOX_REVEAL_DURATION} className="group relative aspect-square rounded-xl border border-navy-line bg-navy md:aspect-[4/5]">
               <div className="flex h-full w-full flex-col items-center justify-start p-8 pt-16 text-center md:justify-center md:p-12">
                 {/* Brand lockup: the house draws itself, then the name slides in beside it */}
                 <div className="flex items-center gap-4">
